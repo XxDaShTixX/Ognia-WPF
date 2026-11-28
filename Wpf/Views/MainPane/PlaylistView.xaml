@@ -66,11 +66,11 @@
                                          VerticalAlignment="Center"/>
                                 <Button Content="✓"
                                         Command="{Binding ConfirmRenameCommand}"
-                                        Style="{StaticResource IconButton}"
+                                        Style="{StaticResource SquareButton}"
                                         ToolTip="Save name"/>
                                 <Button Content="✕"
                                         Command="{Binding CancelRenameCommand}"
-                                        Style="{StaticResource IconButton}"
+                                        Style="{StaticResource SquareButton}"
                                         ToolTip="Cancel rename"/>
                             </StackPanel>
 
@@ -86,7 +86,7 @@
                                     Command="{Binding RenamePlaylistCommand}">
                                 <Button.Style>
                                     <Style TargetType="Button"
-                                           BasedOn="{StaticResource IconButton}">
+                                           BasedOn="{StaticResource SquareButton}">
                                         <Setter Property="Background" Value="Transparent"/>
                                         <Setter Property="BorderBrush" Value="Transparent"/>
                                         <Setter Property="BorderThickness" Value="0"/>
@@ -142,32 +142,32 @@
 
                                 <!-- Play -->
                                 <Button Content="▶"
+                                        ToolTip="Play playlist"
                                         Command="{Binding PlayPlaylistCommand}"
-                                        Style="{StaticResource PrimaryButton}"
-                                        Width="40" Height="40"/>
+                                        Style="{StaticResource SquareButton}"/>
 
                                 <!-- Open Playlist Folder -->
                                 <Button Content="📁"
+                                        ToolTip="Open playlist folder"
                                         Command="{Binding OpenFolderCommand}"
-                                        Style="{StaticResource IconButton}"
-                                        ToolTip="Open playlist folder"/>
+                                        Style="{StaticResource SquareButton}"/>
 
                                 <!-- Download All Tracks -->
                                 <Button Content="🡻"
                                         Command="{Binding Session.Download.DownloadAllCommand}"
-                                        Style="{StaticResource IconButton}"
+                                        Style="{StaticResource SquareButton}"
                                         ToolTip="Download all tracks in this playlist"/>
 
                                 <!-- Remove All Downloaded Tracks -->
                                 <Button Content="━"
                                         Command="{Binding Session.Download.RemoveAllDownloadsCommand}"
-                                        Style="{StaticResource IconButton}"
+                                        Style="{StaticResource SquareButton}"
                                         ToolTip="Remove all downloads in this playlist"/>
 
                                 <!-- Shuffle Toggle -->
                                 <Button Content="{Binding ShuffleLabel}"
                                         Command="{Binding ToggleShuffleCommand}"
-                                        Style="{StaticResource IconButton}"
+                                        Style="{StaticResource SquareButton}"
                                         ToolTip="Toggle shuffle"/>
 
                                 <!-- Search / Filter -->
@@ -176,7 +176,7 @@
                                         ToolTip="Filter tracks in this playlist">
                                     <Button.Style>
                                         <Style TargetType="Button"
-                                               BasedOn="{StaticResource IconButton}">
+                                               BasedOn="{StaticResource SquareButton}">
                                             <Style.Triggers>
                                                 <DataTrigger Binding="{Binding Session.PlaylistFilterOpen}"
                                                              Value="True">
@@ -198,13 +198,13 @@
                                 <!-- Add Track to Playlist -->
                                 <Button Content="➕"
                                         Command="{Binding AddTrackCommand}"
-                                        Style="{StaticResource IconButton}"
+                                        Style="{StaticResource SquareButton}"
                                         ToolTip="Add track to playlist"/>
 
                                 <!-- Delete Playlist -->
                                 <Button Content="🗙"
                                         Command="{Binding DeletePlaylistCommand}"
-                                        Style="{StaticResource IconButton}"
+                                        Style="{StaticResource SquareButton}"
                                         ToolTip="Delete playlist"/>
 
                             </StackPanel>
@@ -250,7 +250,7 @@
                             <!-- Clear -->
                             <Button Content="✕"
                                     Command="{Binding ClearFilterCommand}"
-                                    Style="{StaticResource IconButton}"
+                                    Style="{StaticResource SquareButton}"
                                     IsEnabled="{Binding Session.IsFilterActive}"
                                     ToolTip="Clear filter"/>
                         </StackPanel>
@@ -294,7 +294,7 @@
                                         BorderThickness="0"
                                         ToolTip="Add or remove this track from playlists"
                                         Command="{Binding OpenPlaylistPickerCommand}"
-                                        Style="{StaticResource IconButton}">
+                                        Style="{StaticResource SquareButton}">
                                     <TextBlock Text="ooo"
                                                Foreground="{DynamicResource AlternateTextColor}"/>
                                 </Button>
@@ -428,7 +428,7 @@
                                                 ToolTip="Play this track">
                                             <Button.Style>
                                                 <Style TargetType="Button"
-                                                       BasedOn="{StaticResource IconButton}">
+                                                       BasedOn="{StaticResource SquareButton}">
                                                     <Setter Property="Background" Value="Transparent"/>
                                                     <Setter Property="BorderThickness" Value="0"/>
                                                     <Setter Property="Opacity" Value="0"/>

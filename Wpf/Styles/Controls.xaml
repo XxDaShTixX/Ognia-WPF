@@ -16,16 +16,16 @@
             <Setter.Value>
                 <ControlTemplate TargetType="Button">
                     <Border x:Name="border"
-                        Background="{TemplateBinding Background}"
-                        BorderBrush="{TemplateBinding BorderBrush}"
-                        BorderThickness="{TemplateBinding BorderThickness}"
-                        CornerRadius="4"
-                        SnapsToDevicePixels="True">
+                            Background="{TemplateBinding Background}"
+                            BorderBrush="{TemplateBinding BorderBrush}"
+                            BorderThickness="{TemplateBinding BorderThickness}"
+                            CornerRadius="4"
+                            SnapsToDevicePixels="True">
                         <ContentPresenter HorizontalAlignment="Center"
-                                      VerticalAlignment="Center"
-                                      RecognizesAccessKey="True"
-                                      TextElement.FontSize="{TemplateBinding FontSize}"
-                                      TextElement.Foreground="{TemplateBinding Foreground}"/>
+                                          VerticalAlignment="Center"
+                                          RecognizesAccessKey="True"
+                                          TextElement.FontSize="{TemplateBinding FontSize}"
+                                          TextElement.Foreground="{TemplateBinding Foreground}"/>
                     </Border>
                 </ControlTemplate>
             </Setter.Value>
@@ -51,19 +51,14 @@
     <!-- Implicit Button -->
     <Style TargetType="Button" BasedOn="{StaticResource BaseButton}"/>
 
-    <!-- Icon variant: shape only -->
-    <Style x:Key="IconButton" TargetType="Button" BasedOn="{StaticResource BaseButton}">
+    <!-- Icon variant -->
+    <Style x:Key="SquareButton" TargetType="Button" BasedOn="{StaticResource BaseButton}">
         <Setter Property="Width" Value="30"/>
         <Setter Property="Height" Value="30"/>
         <Setter Property="Margin" Value="5"/>
     </Style>
 
-    <!-- Primary variant: shape only (identical colors, kept as a named alias) -->
-    <Style x:Key="PrimaryButton" TargetType="Button" BasedOn="{StaticResource BaseButton}"/>
-
-    <!-- Navigation variant: shape + custom template.
-         Overrides Background/BorderBrush so it's transparent at rest;
-         hover/pressed/disabled still come from BaseButton's triggers. -->
+    <!-- Navigation button variant -->
     <Style x:Key="NavigationButton"
            TargetType="Button"
            BasedOn="{StaticResource BaseButton}">

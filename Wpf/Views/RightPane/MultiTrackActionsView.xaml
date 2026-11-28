@@ -18,7 +18,7 @@
                 <Button Content="🗙"
                         FontSize="16"
                         Command="{Binding RemoveCommand}"
-                        Style="{StaticResource IconButton}"
+                        Style="{StaticResource SquareButton}"
                         HorizontalAlignment="Center"
                         ToolTip="Remove track from playlist"/>
 
@@ -26,7 +26,7 @@
                 <Button Content="⤓"
                         FontSize="20"
                         Command="{Binding DownloadCommand}"
-                        Style="{StaticResource IconButton}"
+                        Style="{StaticResource SquareButton}"
                         HorizontalAlignment="Center"
                         ToolTip="Download track"/>
 
@@ -34,7 +34,7 @@
                 <Button Content="━"
                         FontSize="20"
                         Command="{Binding RemoveDownloadCommand}"
-                        Style="{StaticResource IconButton}"
+                        Style="{StaticResource SquareButton}"
                         HorizontalAlignment="Center"
                         ToolTip="Remove download"/>
             </StackPanel>
@@ -58,7 +58,7 @@
                 </ComboBox>
                 <Button Content="⧉"
                         Command="{Binding CopyCommand}"
-                        Style="{StaticResource IconButton}"
+                        Style="{StaticResource SquareButton}"
                         ToolTip="Copy tracks to playlist"/>
             </StackPanel>
 
@@ -80,7 +80,7 @@
                 </ComboBox>
                 <Button Content="→"
                         Command="{Binding MoveCommand}"
-                        Style="{StaticResource IconButton}"
+                        Style="{StaticResource SquareButton}"
                         ToolTip="Move tracks to playlist"/>
             </StackPanel>
         </StackPanel>

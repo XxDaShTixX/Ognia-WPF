@@ -12,7 +12,7 @@
                 <Button Content="↩"
                         Command="{Binding LandingCommand}"
                         HorizontalAlignment="Left"
-                        Style="{StaticResource IconButton}"
+                        Style="{StaticResource SquareButton}"
                         ToolTip="Back"/>
                 
                 <TextBlock Text="Log In" Style="{StaticResource TitleText}"/>
@@ -25,8 +25,8 @@
                              PasswordChanged="PasswordBox_PasswordChanged"/>
 
                 <Button Content="Log in"
-                        Command="{Binding LoginCommand}"
-                        Style="{StaticResource PrimaryButton}"/>
+                        Width="100"
+                        Command="{Binding LoginCommand}"/>
                 <TextBlock>
                     <Hyperlink Command="{Binding ForgotPasswordCommand}">
                         <TextBlock Text="Forgot Password?"/>
@@ -45,8 +45,8 @@
                              PasswordChanged="RegPasswordBox_PasswordChanged"/>
 
                 <Button Content="Sign up"
-                        Command="{Binding SignUpCommand}"
-                        Style="{StaticResource PrimaryButton}"/>
+                        Width="100"
+                        Command="{Binding SignUpCommand}"/>
             </StackPanel>
         </Grid>
     </Border>

@@ -80,17 +80,17 @@
                     <StackPanel Grid.Column="0" Orientation="Horizontal" VerticalAlignment="Center">
                         <Button Content="⏮"
                                 Command="{Binding PlaybackViewModel.PreviousCommand}"
-                                Style="{StaticResource IconButton}"
+                                Style="{StaticResource SquareButton}"
                                 Width="28" Height="28"
                                 ToolTip="Previous"/>
                         <Button Content="{Binding PlaybackViewModel.PlayPauseLabel}"
                                 Command="{Binding PlaybackViewModel.PlayPauseCommand}"
-                                Style="{StaticResource IconButton}"
+                                Style="{StaticResource SquareButton}"
                                 Width="50" Height="50"
                                 ToolTip="Play/Pause"/>
                         <Button Content="⏭"
                                 Command="{Binding PlaybackViewModel.NextCommand}"
-                                Style="{StaticResource IconButton}"
+                                Style="{StaticResource SquareButton}"
                                 Width="28" Height="28"
                                 ToolTip="Next"/>
                     </StackPanel>
@@ -98,7 +98,7 @@
                     <StackPanel Grid.Column="2" Orientation="Horizontal" VerticalAlignment="Center">
                         <Button Content="{Binding PlaybackViewModel.VolumeIcon}"
                                 Command="{Binding PlaybackViewModel.ToggleMuteCommand}"
-                                Style="{StaticResource IconButton}"
+                                Style="{StaticResource SquareButton}"
                                 Width="28" Height="28"
                                 ToolTip="Mute/Unmute"/>
                         <Slider Width="70"

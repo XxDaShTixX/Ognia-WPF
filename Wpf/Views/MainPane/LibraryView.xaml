@@ -13,7 +13,9 @@
                            HorizontalAlignment="Left"
                            VerticalAlignment="Center"
                            DockPanel.Dock="Left"/>
-                
+                <Button Content="TEST"
+                        IsEnabled="False"
+                        Style="{StaticResource SquareButton}" />
                 <!-- Add Button -->
                 <Button Content="+"
                         Command="{Binding BeginCreatePlaylistCommand}"
@@ -25,7 +27,7 @@
                         VerticalContentAlignment="Center"
                         ToolTip="Create playlist">
                     <Button.Style>
-                        <Style TargetType="Button" BasedOn="{StaticResource IconButton}">
+                        <Style TargetType="Button" BasedOn="{StaticResource SquareButton}">
                             <Setter Property="Template">
                                 <Setter.Value>
                                     <ControlTemplate TargetType="Button">
@@ -73,11 +75,11 @@
                                  Width="300"/>
                         <Button Content="✓"
                                 Command="{Binding ConfirmCreatePlaylistCommand}"
-                                Style="{StaticResource IconButton}"
+                                Style="{StaticResource SquareButton}"
                                 ToolTip="Create"/>
                         <Button Content="✕"
                                 Command="{Binding CancelCreatePlaylistCommand}"
-                                Style="{StaticResource IconButton}"
+                                Style="{StaticResource SquareButton}"
                                 ToolTip="Cancel"/>
                     </StackPanel>
                 </StackPanel>

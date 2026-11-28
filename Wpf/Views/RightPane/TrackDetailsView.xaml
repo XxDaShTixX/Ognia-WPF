@@ -38,12 +38,12 @@
                 <StackPanel Orientation="Horizontal" HorizontalAlignment="Center" Margin="0,4,0,0">
                     <Button Content="✓"
                             Command="{Binding ConfirmRenameCommand}"
-                            Style="{StaticResource IconButton}"
+                            Style="{StaticResource SquareButton}"
                             Width="40" Height="40"
                             ToolTip="Save"/>
                     <Button Content="✕"
                             Command="{Binding CancelRenameCommand}"
-                            Style="{StaticResource IconButton}"
+                            Style="{StaticResource SquareButton}"
                             Width="40" Height="40"
                             ToolTip="Cancel"/>
                 </StackPanel>
@@ -66,23 +66,23 @@
                 <!-- Row 1: Rename, Remove, Download -->
                 <StackPanel Orientation="Horizontal" HorizontalAlignment="Center">
                     <Button Content="✎" Command="{Binding RenameTrackCommand}"
-                            Style="{StaticResource IconButton}"
+                            Style="{StaticResource SquareButton}"
                             ToolTip="Rename track"/>
                     <Button Content="🗙" Command="{Binding RemoveTrackCommand}"
-                            Style="{StaticResource IconButton}"
+                            Style="{StaticResource SquareButton}"
                             ToolTip="Remove track from playlist"/>
                     <Button Content="⤓" Command="{Binding DownloadCommand}"
-                            Style="{StaticResource IconButton}"
+                            Style="{StaticResource SquareButton}"
                             ToolTip="Download"/>
                 </StackPanel>
 
                 <!-- Row 2: Remove download, Open location -->
                 <StackPanel Orientation="Horizontal" HorizontalAlignment="Center">
                     <Button Content="━" Command="{Binding RemoveDownloadCommand}"
-                            Style="{StaticResource IconButton}"
+                            Style="{StaticResource SquareButton}"
                             ToolTip="Remove download"/>
                     <Button Content="📁" Command="{Binding OpenLocationCommand}"
-                            Style="{StaticResource IconButton}"
+                            Style="{StaticResource SquareButton}"
                             ToolTip="Open file location"/>
                 </StackPanel>
 

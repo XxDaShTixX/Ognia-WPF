@@ -22,7 +22,7 @@
                 <!-- Search Button -->
                 <Button Content="🔎"
                         Command="{Binding SearchCommand}"
-                        Style="{StaticResource IconButton}"/>
+                        Style="{StaticResource SquareButton}"/>
                 
                 <!-- Results count per page-->
                 <TextBlock Text="Results"
@@ -48,7 +48,7 @@
 
                 <!-- Previous Button -->
                 <Button Content="◀"
-                        Style="{StaticResource IconButton}"/>
+                        Style="{StaticResource SquareButton}"/>
 
                 <!-- Page Label -->
                 <TextBlock Text="{Binding PageLabel}"
@@ -58,7 +58,7 @@
                 <!-- Next Button -->
                 <Button Content="▶"
                         Command="{Binding NextPageCommand}"
-                        Style="{StaticResource IconButton}"/>
+                        Style="{StaticResource SquareButton}"/>
             </StackPanel>
 
             <ListBox DockPanel.Dock="Top"
@@ -105,7 +105,7 @@
                                                     ToolTip="Preview">
                                                 <Button.Style>
                                                     <Style TargetType="Button"
-                                                           BasedOn="{StaticResource IconButton}">
+                                                           BasedOn="{StaticResource SquareButton}">
                                                         <Setter Property="Background" Value="Transparent"/>
                                                         <Setter Property="BorderThickness" Value="0"/>
                                                         <Setter Property="Opacity" Value="0"/>
@@ -156,7 +156,7 @@
                                             BorderThickness="0"
                                             Content="{Binding PlaylistButtonGlyph}"
                                             Command="{Binding OpenPlaylistPickerCommand}"
-                                            Style="{StaticResource IconButton}"/>
+                                            Style="{StaticResource SquareButton}"/>
 
                                     <!-- Playlist Popup -->
                                     <Popup PlacementTarget="{Binding ElementName=AddButton}"
