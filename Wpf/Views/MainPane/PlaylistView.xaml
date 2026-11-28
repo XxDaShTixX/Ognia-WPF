@@ -33,7 +33,7 @@
                         </Grid.RowDefinitions>
 
                         <!-- Playlist Title -->
-                        <Grid Grid.Row="0" Margin="0,0,0,4">
+                        <Grid Grid.Row="0">
                             <Grid.ColumnDefinitions>
                                 <ColumnDefinition Width="Auto"/>
                                 <ColumnDefinition Width="Auto"/>
@@ -56,7 +56,8 @@
                                     </Style>
                                 </TextBlock.Style>
                             </TextBlock>
-
+                            
+                            <!-- Rename Playlist-->
                             <StackPanel Grid.Column="0"
                                         Orientation="Horizontal"
                                         VerticalAlignment="Center"
@@ -64,44 +65,31 @@
                                 <TextBox Text="{Binding RenameInput, UpdateSourceTrigger=PropertyChanged}"
                                          Width="300"
                                          VerticalAlignment="Center"/>
-                                <Button Content="✓"
-                                        Command="{Binding ConfirmRenameCommand}"
+                                <Button Command="{Binding ConfirmRenameCommand}"
                                         Style="{StaticResource SquareButton}"
-                                        ToolTip="Save name"/>
-                                <Button Content="✕"
-                                        Command="{Binding CancelRenameCommand}"
+                                        ToolTip="Save name">
+                                    <TextBlock Text="✓"/>
+                                </Button>
+                                <Button Command="{Binding CancelRenameCommand}"
                                         Style="{StaticResource SquareButton}"
-                                        ToolTip="Cancel rename"/>
+                                        ToolTip="Cancel rename">
+                                    <TextBlock Text="✕"/>
+                                </Button>
                             </StackPanel>
 
                             <Button Grid.Column="1"
-                                    Content="✎"
-                                    ToolTip="Rename playlist"
-                                    Width="30"
-                                    Height="30"
                                     Margin="5,0,0,0"
                                     Background="Transparent"
                                     BorderBrush="Transparent"
-                                    BorderThickness="0"
-                                    Command="{Binding RenamePlaylistCommand}">
+                                    Command="{Binding RenamePlaylistCommand}"
+                                    ToolTip="Rename playlist">
+                                <TextBlock Text="✎"/>
                                 <Button.Style>
-                                    <Style TargetType="Button"
-                                           BasedOn="{StaticResource SquareButton}">
-                                        <Setter Property="Background" Value="Transparent"/>
-                                        <Setter Property="BorderBrush" Value="Transparent"/>
-                                        <Setter Property="BorderThickness" Value="0"/>
+                                    <Style TargetType="Button" BasedOn="{StaticResource SquareButton}">
                                         <Style.Triggers>
                                             <DataTrigger Binding="{Binding IsRenameOpen}" Value="True">
                                                 <Setter Property="Visibility" Value="Collapsed"/>
                                             </DataTrigger>
-                                            <Trigger Property="IsMouseOver" Value="True">
-                                                <Setter Property="Background" Value="Transparent"/>
-                                                <Setter Property="BorderBrush" Value="Transparent"/>
-                                            </Trigger>
-                                            <Trigger Property="IsPressed" Value="True">
-                                                <Setter Property="Background" Value="Transparent"/>
-                                                <Setter Property="BorderBrush" Value="Transparent"/>
-                                            </Trigger>
                                         </Style.Triggers>
                                     </Style>
                                 </Button.Style>
@@ -141,49 +129,50 @@
                             <StackPanel Grid.Column="0" Orientation="Horizontal" HorizontalAlignment="Left">
 
                                 <!-- Play -->
-                                <Button Content="▶"
-                                        ToolTip="Play playlist"
+                                <Button ToolTip="Play playlist"
                                         Command="{Binding PlayPlaylistCommand}"
-                                        Style="{StaticResource SquareButton}"/>
+                                        Style="{StaticResource SquareButton}">
+                                    <TextBlock Text="▶"/>
+                                </Button>
 
                                 <!-- Open Playlist Folder -->
-                                <Button Content="📁"
-                                        ToolTip="Open playlist folder"
+                                <Button ToolTip="Open playlist folder"
                                         Command="{Binding OpenFolderCommand}"
-                                        Style="{StaticResource SquareButton}"/>
+                                        Style="{StaticResource SquareButton}">
+                                    <TextBlock Text="📁"/>
+                                </Button>
 
                                 <!-- Download All Tracks -->
-                                <Button Content="🡻"
-                                        Command="{Binding Session.Download.DownloadAllCommand}"
+                                <Button Command="{Binding Session.Download.DownloadAllCommand}"
                                         Style="{StaticResource SquareButton}"
-                                        ToolTip="Download all tracks in this playlist"/>
+                                        ToolTip="Download all tracks in this playlist">
+                                    <TextBlock Text="🡻"/>
+                                </Button>
 
                                 <!-- Remove All Downloaded Tracks -->
-                                <Button Content="━"
-                                        Command="{Binding Session.Download.RemoveAllDownloadsCommand}"
+                                <Button Command="{Binding Session.Download.RemoveAllDownloadsCommand}"
                                         Style="{StaticResource SquareButton}"
-                                        ToolTip="Remove all downloads in this playlist"/>
+                                        ToolTip="Remove all downloads in this playlist">
+                                    <TextBlock Text="━"/>
+                                </Button>
 
                                 <!-- Shuffle Toggle -->
-                                <Button Content="{Binding ShuffleLabel}"
-                                        Command="{Binding ToggleShuffleCommand}"
+                                <Button Command="{Binding ToggleShuffleCommand}"
                                         Style="{StaticResource SquareButton}"
-                                        ToolTip="Toggle shuffle"/>
+                                        ToolTip="Toggle shuffle">
+                                    <TextBlock Text="{Binding ShuffleLabel}"/>
+                                </Button>
 
                                 <!-- Search / Filter -->
-                                <Button Content="🔎"
-                                        Command="{Binding ToggleFilterCommand}"
+                                <Button Command="{Binding ToggleFilterCommand}"
                                         ToolTip="Filter tracks in this playlist">
+                                    <TextBlock Text="🔎"/>
                                     <Button.Style>
-                                        <Style TargetType="Button"
-                                               BasedOn="{StaticResource SquareButton}">
+                                        <Style TargetType="Button" BasedOn="{StaticResource SquareButton}">
                                             <Style.Triggers>
-                                                <DataTrigger Binding="{Binding Session.PlaylistFilterOpen}"
-                                                             Value="True">
-                                                    <Setter Property="Background"
-                                                            Value="{DynamicResource PressedButtonBackgroundColor}"/>
-                                                    <Setter Property="Foreground"
-                                                            Value="{DynamicResource HoverTextColor}"/>
+                                                <DataTrigger Binding="{Binding Session.PlaylistFilterOpen}" Value="True">
+                                                    <Setter Property="Background" Value="{DynamicResource PressedButtonBackgroundColor}"/>
+                                                    <Setter Property="Foreground" Value="{DynamicResource HoverTextColor}"/>
                                                 </DataTrigger>
                                             </Style.Triggers>
                                         </Style>
@@ -196,16 +185,18 @@
                             <StackPanel Grid.Column="2" Orientation="Horizontal" HorizontalAlignment="Right">
 
                                 <!-- Add Track to Playlist -->
-                                <Button Content="➕"
-                                        Command="{Binding AddTrackCommand}"
+                                <Button Command="{Binding AddTrackCommand}"
                                         Style="{StaticResource SquareButton}"
-                                        ToolTip="Add track to playlist"/>
+                                        ToolTip="Add track to playlist">
+                                    <TextBlock Text="➕"/>
+                                </Button>
 
                                 <!-- Delete Playlist -->
-                                <Button Content="🗙"
-                                        Command="{Binding DeletePlaylistCommand}"
+                                <Button Command="{Binding DeletePlaylistCommand}"
                                         Style="{StaticResource SquareButton}"
-                                        ToolTip="Delete playlist"/>
+                                        ToolTip="Delete playlist">
+                                    <TextBlock Text="🗙"/>
+                                </Button>
 
                             </StackPanel>
                             
@@ -248,11 +239,12 @@
                                      ToolTip="Filter tracks by name"/>
 
                             <!-- Clear -->
-                            <Button Content="✕"
-                                    Command="{Binding ClearFilterCommand}"
+                            <Button Command="{Binding ClearFilterCommand}"
                                     Style="{StaticResource SquareButton}"
                                     IsEnabled="{Binding Session.IsFilterActive}"
-                                    ToolTip="Clear filter"/>
+                                    ToolTip="Clear filter">
+                                <TextBlock Text="✕"/>
+                            </Button>
                         </StackPanel>
                     </Grid>
                 </Grid>
@@ -288,15 +280,13 @@
                                 <!-- Playlist actions -->
                                 <Button x:Name="PlaylistButton"
                                         Grid.Column="6"
-                                        Width="30"
-                                        Background="Transparent"
                                         FontWeight="Light"
                                         BorderThickness="0"
-                                        ToolTip="Add or remove this track from playlists"
+                                        Background="Transparent"
                                         Command="{Binding OpenPlaylistPickerCommand}"
-                                        Style="{StaticResource SquareButton}">
-                                    <TextBlock Text="ooo"
-                                               Foreground="{DynamicResource AlternateTextColor}"/>
+                                        Style="{StaticResource TransparentSquareButton}"
+                                        ToolTip="Add or remove this track from playlists">
+                                    <TextBlock Text="ooo" Foreground="{DynamicResource AlternateTextColor}"/>
                                 </Button>
 
                                 <Popup PlacementTarget="{Binding ElementName=PlaylistButton}"
@@ -413,9 +403,9 @@
                                            VerticalAlignment="Center"/>
 
                                 <!-- Track Cover Image -->
-                                <Border Grid.Column="3" 
-                                        Width="40" Height="40" 
-                                        VerticalAlignment="Center" 
+                                <Border Grid.Column="3"
+                                        Width="40" Height="40"
+                                        VerticalAlignment="Center"
                                         HorizontalAlignment="Left"
                                         ClipToBounds="True">
                                     <Grid>
@@ -423,24 +413,10 @@
                                                Stretch="UniformToFill"
                                                HorizontalAlignment="Center"
                                                VerticalAlignment="Center"/>
-                                        <Button Content="▶"
+                                        <Button Style="{StaticResource CoverOverlayButton}"
                                                 Command="{Binding PlayCommand}"
                                                 ToolTip="Play this track">
-                                            <Button.Style>
-                                                <Style TargetType="Button"
-                                                       BasedOn="{StaticResource SquareButton}">
-                                                    <Setter Property="Background" Value="Transparent"/>
-                                                    <Setter Property="BorderThickness" Value="0"/>
-                                                    <Setter Property="Opacity" Value="0"/>
-                                                    <Style.Triggers>
-                                                        <DataTrigger Binding="{Binding IsMouseOver, RelativeSource={RelativeSource AncestorType=Border}}"
-                                                                     Value="True">
-                                                            <Setter Property="Opacity" Value="1"/>
-                                                            <Setter Property="Background" Value="Transparent"/>
-                                                        </DataTrigger>
-                                                    </Style.Triggers>
-                                                </Style>
-                                            </Button.Style>
+                                            <TextBlock Text="▶" FontSize="18"/>
                                         </Button>
                                     </Grid>
                                 </Border>

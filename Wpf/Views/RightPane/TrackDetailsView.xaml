@@ -36,16 +36,18 @@
                 <TextBlock Text="New name"/>
                 <TextBox Text="{Binding RenameInput, UpdateSourceTrigger=PropertyChanged}"/>
                 <StackPanel Orientation="Horizontal" HorizontalAlignment="Center" Margin="0,4,0,0">
-                    <Button Content="✓"
-                            Command="{Binding ConfirmRenameCommand}"
+                    <Button Command="{Binding ConfirmRenameCommand}"
                             Style="{StaticResource SquareButton}"
                             Width="40" Height="40"
-                            ToolTip="Save"/>
-                    <Button Content="✕"
-                            Command="{Binding CancelRenameCommand}"
+                            ToolTip="Save">
+                        <TextBlock Text="✓"/>
+                    </Button>
+                    <Button Command="{Binding CancelRenameCommand}"
                             Style="{StaticResource SquareButton}"
                             Width="40" Height="40"
-                            ToolTip="Cancel"/>
+                            ToolTip="Cancel">
+                        <TextBlock Text="✕"/>
+                    </Button>
                 </StackPanel>
             </StackPanel>
 
@@ -65,25 +67,35 @@
 
                 <!-- Row 1: Rename, Remove, Download -->
                 <StackPanel Orientation="Horizontal" HorizontalAlignment="Center">
-                    <Button Content="✎" Command="{Binding RenameTrackCommand}"
+                    <Button Command="{Binding RenameTrackCommand}"
                             Style="{StaticResource SquareButton}"
-                            ToolTip="Rename track"/>
-                    <Button Content="🗙" Command="{Binding RemoveTrackCommand}"
+                            ToolTip="Rename track">
+                        <TextBlock Text="✎"/>
+                    </Button>
+                    <Button Command="{Binding RemoveTrackCommand}"
                             Style="{StaticResource SquareButton}"
-                            ToolTip="Remove track from playlist"/>
-                    <Button Content="⤓" Command="{Binding DownloadCommand}"
+                            ToolTip="Remove track from playlist">
+                        <TextBlock Text="🗙"/>
+                    </Button>
+                    <Button Command="{Binding DownloadCommand}"
                             Style="{StaticResource SquareButton}"
-                            ToolTip="Download"/>
+                            ToolTip="Download">
+                        <TextBlock Text="⤓"/>
+                    </Button>
                 </StackPanel>
 
                 <!-- Row 2: Remove download, Open location -->
                 <StackPanel Orientation="Horizontal" HorizontalAlignment="Center">
-                    <Button Content="━" Command="{Binding RemoveDownloadCommand}"
+                    <Button Command="{Binding RemoveDownloadCommand}"
                             Style="{StaticResource SquareButton}"
-                            ToolTip="Remove download"/>
-                    <Button Content="📁" Command="{Binding OpenLocationCommand}"
+                            ToolTip="Remove download">
+                        <TextBlock Text="━"/>
+                    </Button>
+                    <Button Command="{Binding OpenLocationCommand}"
                             Style="{StaticResource SquareButton}"
-                            ToolTip="Open file location"/>
+                            ToolTip="Open file location">
+                        <TextBlock Text="📁"/>
+                    </Button>
                 </StackPanel>
 
             </StackPanel>

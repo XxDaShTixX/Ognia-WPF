@@ -9,12 +9,13 @@
                         MinWidth="280"
                         MaxWidth="400">
 
-                <Button Content="↩"
+                <Button HorizontalAlignment="Left"
                         Command="{Binding LandingCommand}"
-                        HorizontalAlignment="Left"
                         Style="{StaticResource SquareButton}"
-                        ToolTip="Back"/>
-                
+                        ToolTip="Back">
+                    <TextBlock Text="↩"/>
+                </Button>
+
                 <TextBlock Text="Log In" Style="{StaticResource TitleText}"/>
 
                 <TextBlock Text="Email"/>

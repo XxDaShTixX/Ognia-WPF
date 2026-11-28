@@ -13,40 +13,15 @@
                            HorizontalAlignment="Left"
                            VerticalAlignment="Center"
                            DockPanel.Dock="Left"/>
-                <Button Content="TEST"
-                        IsEnabled="False"
-                        Style="{StaticResource SquareButton}" />
+                
                 <!-- Add Button -->
-                <Button Content="+"
-                        Command="{Binding BeginCreatePlaylistCommand}"
-                        HorizontalAlignment="Left"
-                        VerticalAlignment="Center"
-                        FontSize="24"
+                <Button Command="{Binding BeginCreatePlaylistCommand}"
+                        ToolTip="Create playlist"
                         Padding="0"
-                        HorizontalContentAlignment="Center"
-                        VerticalContentAlignment="Center"
-                        ToolTip="Create playlist">
+                        HorizontalAlignment="Left"
+                        VerticalAlignment="Center">
                     <Button.Style>
                         <Style TargetType="Button" BasedOn="{StaticResource SquareButton}">
-                            <Setter Property="Template">
-                                <Setter.Value>
-                                    <ControlTemplate TargetType="Button">
-                                        <Border Background="{TemplateBinding Background}"
-                                                BorderBrush="{TemplateBinding BorderBrush}"
-                                                BorderThickness="{TemplateBinding BorderThickness}"
-                                                CornerRadius="4"
-                                                SnapsToDevicePixels="True">
-                                            <TextBlock Text="{TemplateBinding Content}"
-                                                       FontSize="{TemplateBinding FontSize}"
-                                                       Foreground="{TemplateBinding Foreground}"
-                                                       HorizontalAlignment="Center"
-                                                       VerticalAlignment="Center"
-                                                       TextAlignment="Center"
-                                                       Margin="0,0,0,2"/>
-                                        </Border>
-                                    </ControlTemplate>
-                                </Setter.Value>
-                            </Setter>
                             <Style.Triggers>
                                 <DataTrigger Binding="{Binding Session.IsCreatingPlaylist}" Value="True">
                                     <Setter Property="Visibility" Value="Collapsed"/>
@@ -54,6 +29,12 @@
                             </Style.Triggers>
                         </Style>
                     </Button.Style>
+                    <TextBlock Text="+"
+                               FontSize="24"
+                               TextAlignment="Center"
+                               HorizontalAlignment="Center"
+                               VerticalAlignment="Center"
+                               Margin="0,0,0,3"/>
                 </Button>
             </DockPanel>
 
@@ -73,14 +54,16 @@
                     <StackPanel Orientation="Horizontal" Margin="0,4,0,0">
                         <TextBox Text="{Binding Session.NewPlaylistName, UpdateSourceTrigger=PropertyChanged}"
                                  Width="300"/>
-                        <Button Content="✓"
-                                Command="{Binding ConfirmCreatePlaylistCommand}"
+                        <Button Command="{Binding ConfirmCreatePlaylistCommand}"
                                 Style="{StaticResource SquareButton}"
-                                ToolTip="Create"/>
-                        <Button Content="✕"
-                                Command="{Binding CancelCreatePlaylistCommand}"
+                                ToolTip="Create">
+                            <TextBlock Text="✓"/>
+                        </Button>
+                        <Button Command="{Binding CancelCreatePlaylistCommand}"
                                 Style="{StaticResource SquareButton}"
-                                ToolTip="Cancel"/>
+                                ToolTip="Cancel">
+                            <TextBlock Text="✕"/>
+                        </Button>
                     </StackPanel>
                 </StackPanel>
             </Border>

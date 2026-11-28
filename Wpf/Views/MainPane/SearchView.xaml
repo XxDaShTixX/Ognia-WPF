@@ -20,10 +20,12 @@
                          Width="400"
                          KeyDown="QueryBox_KeyDown"/>
                 <!-- Search Button -->
-                <Button Content="🔎"
-                        Command="{Binding SearchCommand}"
-                        Style="{StaticResource SquareButton}"/>
-                
+                <Button Command="{Binding SearchCommand}"
+                        Style="{StaticResource SquareButton}"
+                        ToolTip="Search">
+                    <TextBlock Text="🔎"/>
+                </Button>
+
                 <!-- Results count per page-->
                 <TextBlock Text="Results"
                            VerticalAlignment="Center"
@@ -47,8 +49,11 @@
                         Margin="0,8,0,0">
 
                 <!-- Previous Button -->
-                <Button Content="◀"
-                        Style="{StaticResource SquareButton}"/>
+                <Button Command="{Binding PrevPageCommand}"
+                        Style="{StaticResource SquareButton}"
+                        ToolTip="Previous page">
+                    <TextBlock Text="◀"/>
+                </Button>
 
                 <!-- Page Label -->
                 <TextBlock Text="{Binding PageLabel}"
@@ -56,9 +61,11 @@
                            Margin="12,0"/>
 
                 <!-- Next Button -->
-                <Button Content="▶"
-                        Command="{Binding NextPageCommand}"
-                        Style="{StaticResource SquareButton}"/>
+                <Button Command="{Binding NextPageCommand}"
+                        Style="{StaticResource SquareButton}"
+                        ToolTip="Next page">
+                    <TextBlock Text="▶"/>
+                </Button>
             </StackPanel>
 
             <ListBox DockPanel.Dock="Top"
@@ -74,181 +81,169 @@
                     </Style>
                 </ListBox.ItemContainerStyle>
                 <ListBox.ItemTemplate>
-                        <DataTemplate>
-                            <StackPanel>
-                                <Grid Height="45"
-                                      HorizontalAlignment="Stretch">
-                                    <Grid.ColumnDefinitions>
-                                        <ColumnDefinition Width="Auto"/>
-                                        <ColumnDefinition Width="*"/>
-                                        <ColumnDefinition Width="Auto"/>
-                                    </Grid.ColumnDefinitions>
+                    <DataTemplate>
+                        <StackPanel>
+                            <Grid Height="50"
+                                  HorizontalAlignment="Stretch">
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="Auto"/>
+                                    <ColumnDefinition Width="*"/>
+                                    <ColumnDefinition Width="Auto"/>
+                                    <ColumnDefinition Width="Auto"/>
+                                </Grid.ColumnDefinitions>
 
-                                    <!-- Result Image -->
-                                    <Border Grid.Column="0"
-                                            Width="40" Height="40"
+                                <!-- Result Image -->
+                                <Border Grid.Column="0"
+                                        Width="40" Height="40"
+                                        ClipToBounds="True"
+                                        Margin="5,5,10,0"
+                                        Cursor="Hand">
+                                    <Grid>
+                                        <Image Source="{Binding ThumbnailUrl, Converter={StaticResource StringToImageSource}}"
+                                               Stretch="UniformToFill"/>
+                                        <Button Style="{StaticResource CoverOverlayButton}"
+                                                Command="{Binding DataContext.PreviewCommand, RelativeSource={RelativeSource AncestorType=ItemsControl}}"
+                                                CommandParameter="{Binding}"
+                                                ToolTip="Preview">
+                                            <TextBlock Text="▶" FontSize="18"/>
+                                        </Button>
+                                    </Grid>
+                                </Border>
+
+                                <!-- Result Details -->
+                                <StackPanel Grid.Column="1" VerticalAlignment="Center">
+                                    <TextBlock Text="{Binding Name}" TextTrimming="CharacterEllipsis">
+                                        <TextBlock.Style>
+                                            <Style TargetType="TextBlock">
+                                                <Setter Property="Foreground" Value="{DynamicResource AlternateTextColor}"/>
+                                                <Setter Property="FontWeight" Value="Normal"/>
+                                                <Style.Triggers>
+                                                    <DataTrigger Binding="{Binding IsPlaying}" Value="True">
+                                                        <Setter Property="Foreground" Value="{DynamicResource LightTextColor}"/>
+                                                        <Setter Property="FontWeight" Value="Bold"/>
+                                                    </DataTrigger>
+                                                    <DataTrigger Binding="{Binding IsMouseOver, RelativeSource={RelativeSource AncestorType=ListBoxItem}}"
+                                                                 Value="True">
+                                                        <Setter Property="Foreground" Value="{DynamicResource HoverTextColor}"/>
+                                                    </DataTrigger>
+                                                </Style.Triggers>
+                                            </Style>
+                                        </TextBlock.Style>
+                                    </TextBlock>
+                                    <TextBlock Text="{Binding DurationLabel}"
+                                                Foreground="{DynamicResource DisabledTextColor}"
+                                                FontSize="12"/>
+                                </StackPanel>
+
+                                <!-- Link -->
+                                <Button Grid.Column="2"
+                                        Tag="{Binding SourceUrl}"
+                                        Click="Link_Click"
+                                        Style="{StaticResource TransparentSquareButton}"
+                                        ToolTip="Link">
+                                    <TextBlock Text="🔗" Foreground="{DynamicResource AlternateTextColor}"/>
+                                </Button>
+
+                                <!-- Track Add/Remove from Playlist -->
+                                <Button Grid.Column="3"
+                                        x:Name="AddButton"
+                                        Command="{Binding OpenPlaylistPickerCommand}"
+                                        Style="{StaticResource TransparentSquareButton}"
+                                        ToolTip="Add/Remove to playlist(s)">
+                                    <TextBlock Text="{Binding PlaylistButtonGlyph}" Foreground="{DynamicResource AlternateTextColor}"/>
+                                </Button>
+
+                                <!-- Playlist Popup -->
+                                <Popup PlacementTarget="{Binding ElementName=AddButton}"
+                                        Placement="Bottom"
+                                        StaysOpen="False"
+                                        AllowsTransparency="True"
+                                        IsOpen="{Binding IsPlaylistPickerOpen, Mode=TwoWay}">
+
+                                    <Border Background="{DynamicResource SidebarBackgroundColor}"
+                                            BorderBrush="{DynamicResource ButtonBorderBrushColor}"
+                                            BorderThickness="1"
                                             CornerRadius="4"
-                                            ClipToBounds="True"
-                                            Background="{DynamicResource TextBoxBackgroundColor}"
-                                            Margin="5,5,10,0"
-                                            Cursor="Hand">
-                                        <Grid>
-                                            <Image Source="{Binding ThumbnailUrl, Converter={StaticResource StringToImageSource}}"
-                                                   Stretch="UniformToFill"
-                                                   Tag="{Binding SourceUrl}"
-                                                   MouseLeftButtonUp="Thumbnail_Click"/>
-                                            <Button Content="▶"
-                                                    Command="{Binding DataContext.PreviewCommand, RelativeSource={RelativeSource AncestorType=ItemsControl}}"
-                                                    CommandParameter="{Binding}"
-                                                    HorizontalAlignment="Center"
-                                                    VerticalAlignment="Center"
-                                                    ToolTip="Preview">
-                                                <Button.Style>
-                                                    <Style TargetType="Button"
-                                                           BasedOn="{StaticResource SquareButton}">
-                                                        <Setter Property="Background" Value="Transparent"/>
-                                                        <Setter Property="BorderThickness" Value="0"/>
-                                                        <Setter Property="Opacity" Value="0"/>
-                                                        <Style.Triggers>
-                                                            <DataTrigger Binding="{Binding IsMouseOver, RelativeSource={RelativeSource AncestorType=Border}}"
-                                                                         Value="True">
-                                                                <Setter Property="Opacity" Value="1"/>
-                                                                <Setter Property="Background" Value="Transparent"/>
-                                                            </DataTrigger>
-                                                        </Style.Triggers>
-                                                    </Style>
-                                                </Button.Style>
-                                            </Button>
-                                        </Grid>
+                                            Padding="8"
+                                            Width="240">
+                                        <StackPanel>
+                                            <!-- Popup title -->
+                                            <TextBlock Text="Playlists"
+                                                        FontWeight="Bold"
+                                                        HorizontalAlignment="Center"
+                                                        Margin="0,0,0,6"/>
+
+                                            <Separator Margin="0,0,0,6"/>
+
+                                            <!-- Playlists containing the track -->
+                                            <TextBlock Text="Remove From"
+                                                        FontWeight="Bold"
+                                                        Margin="0,0,0,5"/>
+
+                                            <ItemsControl ItemsSource="{Binding ExistingPlaylists}">
+                                                <ItemsControl.ItemTemplate>
+                                                    <DataTemplate>
+                                                        <Grid Margin="0,1">
+                                                            <Grid.ColumnDefinitions>
+                                                                <ColumnDefinition Width="*"/>
+                                                                <ColumnDefinition Width="Auto"/>
+                                                            </Grid.ColumnDefinitions>
+                                                            <TextBlock Grid.Column="0"
+                                                                        Text="{Binding Name}"
+                                                                        VerticalAlignment="Center"/>
+                                                            <CheckBox Grid.Column="1"
+                                                                        IsChecked="{Binding IsInPlaylist, Mode=OneWay}"
+                                                                Command="{Binding DataContext.TogglePlaylistCommand, RelativeSource={RelativeSource AncestorType=ItemsControl}}"
+                                                                CommandParameter="{Binding}"
+                                                                        VerticalAlignment="Center"
+                                                                        Margin="8,0,0,0"/>
+                                                        </Grid>
+                                                    </DataTemplate>
+                                                </ItemsControl.ItemTemplate>
+                                            </ItemsControl>
+
+                                            <Separator Margin="0,6"/>
+
+                                            <!-- Playlists not containing the track -->
+                                            <TextBlock Text="Add to"
+                                                        FontWeight="Bold"
+                                                        Margin="0,0,0,5"/>
+
+                                            <ItemsControl ItemsSource="{Binding OtherPlaylists}">
+                                                <ItemsControl.ItemTemplate>
+                                                    <DataTemplate>
+                                                        <Grid Margin="0,2">
+                                                            <Grid.ColumnDefinitions>
+                                                                <ColumnDefinition Width="*"/>
+                                                                <ColumnDefinition Width="Auto"/>
+                                                            </Grid.ColumnDefinitions>
+                                                            <TextBlock Grid.Column="0"
+                                                                        Text="{Binding Name}"
+                                                                        VerticalAlignment="Center"/>
+                                                            <CheckBox Grid.Column="1"
+                                                                        IsChecked="{Binding IsInPlaylist, Mode=OneWay}"
+                                                                        Command="{Binding DataContext.TogglePlaylistCommand, RelativeSource={RelativeSource AncestorType=ItemsControl}}"
+                                                                        CommandParameter="{Binding}"
+                                                                        VerticalAlignment="Center"
+                                                                        Margin="8,0,0,0"/>
+                                                        </Grid>
+                                                    </DataTemplate>
+                                                </ItemsControl.ItemTemplate>
+                                            </ItemsControl>
+
+                                            <!-- Loading -->
+                                            <TextBlock Text="Loading..."
+                                                        Foreground="{DynamicResource DisabledTextColor}"
+                                                        Visibility="{Binding IsLoadingPlaylists, Converter={StaticResource BoolToVisibility}}"/>
+                                        </StackPanel>
                                     </Border>
-
-                                    <!-- Result Details -->
-                                    <StackPanel Grid.Column="1" VerticalAlignment="Center">
-                                        <TextBlock Text="{Binding Name}" TextTrimming="CharacterEllipsis">
-                                            <TextBlock.Style>
-                                                <Style TargetType="TextBlock">
-                                                    <Setter Property="Foreground" Value="{DynamicResource LightTextColor}"/>
-                                                    <Style.Triggers>
-                                                        <DataTrigger Binding="{Binding IsPlaying}" Value="True">
-                                                            <Setter Property="Foreground" Value="{DynamicResource AlternateTextColor}"/>
-                                                            <Setter Property="FontWeight" Value="Bold"/>
-                                                        </DataTrigger>
-                                                        <DataTrigger Binding="{Binding IsMouseOver, RelativeSource={RelativeSource AncestorType=ListBoxItem}}"
-                                                                     Value="True">
-                                                            <Setter Property="Foreground" Value="{DynamicResource HoverTextColor}"/>
-                                                        </DataTrigger>
-                                                    </Style.Triggers>
-                                                </Style>
-                                            </TextBlock.Style>
-                                        </TextBlock>
-                                        <TextBlock Text="{Binding DurationLabel}"
-                                                   Foreground="{DynamicResource DisabledTextColor}"
-                                                   FontSize="12"/>
-                                    </StackPanel>
-
-                                    <!-- Track Add/Remove from Playlist -->
-                                    <Button x:Name="AddButton"
-                                            Grid.Column="2"
-                                            FontSize="20"
-                                            Height="30" Width="30"
-                                            ToolTip="Add or remove from playlists"
-                                            Background="Transparent"
-                                            BorderThickness="0"
-                                            Content="{Binding PlaylistButtonGlyph}"
-                                            Command="{Binding OpenPlaylistPickerCommand}"
-                                            Style="{StaticResource SquareButton}"/>
-
-                                    <!-- Playlist Popup -->
-                                    <Popup PlacementTarget="{Binding ElementName=AddButton}"
-                                           Placement="Bottom"
-                                           StaysOpen="False"
-                                           AllowsTransparency="True"
-                                           IsOpen="{Binding IsPlaylistPickerOpen, Mode=TwoWay}">
-
-                                        <Border Background="{DynamicResource SidebarBackgroundColor}"
-                                                BorderBrush="{DynamicResource ButtonBorderBrushColor}"
-                                                BorderThickness="1"
-                                                CornerRadius="4"
-                                                Padding="8"
-                                                Width="240">
-                                            <StackPanel>
-                                                <!-- Popup title -->
-                                                <TextBlock Text="Playlists"
-                                                           FontWeight="Bold"
-                                                           HorizontalAlignment="Center"
-                                                           Margin="0,0,0,6"/>
-
-                                                <Separator Margin="0,0,0,6"/>
-
-                                                <!-- Playlists containing the track -->
-                                                <TextBlock Text="Remove From"
-                                                           FontWeight="Bold"
-                                                           Margin="0,0,0,5"/>
-
-                                                <ItemsControl ItemsSource="{Binding ExistingPlaylists}">
-                                                    <ItemsControl.ItemTemplate>
-                                                        <DataTemplate>
-                                                            <Grid Margin="0,1">
-                                                                <Grid.ColumnDefinitions>
-                                                                    <ColumnDefinition Width="*"/>
-                                                                    <ColumnDefinition Width="Auto"/>
-                                                                </Grid.ColumnDefinitions>
-                                                                <TextBlock Grid.Column="0"
-                                                                           Text="{Binding Name}"
-                                                                           VerticalAlignment="Center"/>
-                                                                <CheckBox Grid.Column="1"
-                                                                          IsChecked="{Binding IsInPlaylist, Mode=OneWay}"
-                                                                    Command="{Binding DataContext.TogglePlaylistCommand, RelativeSource={RelativeSource AncestorType=ItemsControl}}"
-                                                                    CommandParameter="{Binding}"
-                                                                          VerticalAlignment="Center"
-                                                                          Margin="8,0,0,0"/>
-                                                            </Grid>
-                                                        </DataTemplate>
-                                                    </ItemsControl.ItemTemplate>
-                                                </ItemsControl>
-
-                                                <Separator Margin="0,6"/>
-
-                                                <!-- Playlists not containing the track -->
-                                                <TextBlock Text="Add to"
-                                                           FontWeight="Bold"
-                                                           Margin="0,0,0,5"/>
-
-                                                <ItemsControl ItemsSource="{Binding OtherPlaylists}">
-                                                    <ItemsControl.ItemTemplate>
-                                                        <DataTemplate>
-                                                            <Grid Margin="0,2">
-                                                                <Grid.ColumnDefinitions>
-                                                                    <ColumnDefinition Width="*"/>
-                                                                    <ColumnDefinition Width="Auto"/>
-                                                                </Grid.ColumnDefinitions>
-                                                                <TextBlock Grid.Column="0"
-                                                                           Text="{Binding Name}"
-                                                                           VerticalAlignment="Center"/>
-                                                                <CheckBox Grid.Column="1"
-                                                                          IsChecked="{Binding IsInPlaylist, Mode=OneWay}"
-                                                                          Command="{Binding DataContext.TogglePlaylistCommand, RelativeSource={RelativeSource AncestorType=ItemsControl}}"
-                                                                          CommandParameter="{Binding}"
-                                                                          VerticalAlignment="Center"
-                                                                          Margin="8,0,0,0"/>
-                                                            </Grid>
-                                                        </DataTemplate>
-                                                    </ItemsControl.ItemTemplate>
-                                                </ItemsControl>
-                                                
-                                                <!-- Loading -->
-                                                <TextBlock Text="Loading..."
-                                                           Foreground="{DynamicResource DisabledTextColor}"
-                                                           Visibility="{Binding IsLoadingPlaylists, Converter={StaticResource BoolToVisibility}}"/>
-                                            </StackPanel>
-                                        </Border>
-                                    </Popup>
-                                </Grid>
-                                <Rectangle Height="1"
-                                           Opacity="0.25"
-                                           Fill="{DynamicResource SeparatorBackgroundColor}"/>
-                            </StackPanel>
-                        </DataTemplate>
+                                </Popup>
+                            </Grid>
+                            <Rectangle Height="1"
+                                        Opacity="0.25"
+                                        Fill="{DynamicResource SeparatorBackgroundColor}"/>
+                        </StackPanel>
+                    </DataTemplate>
                 </ListBox.ItemTemplate>
             </ListBox>
         </DockPanel>
