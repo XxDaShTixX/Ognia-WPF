@@ -10,8 +10,7 @@ A Windows music player that turns YouTube links into a local, offline-capable li
 
 | Login | Library |
 |:---:|:---:|
-| <img width="400" alt="image" src="https://github.com/user-attachments/assets/0193ec24-9303-4d0b-8b98-68becf2a6f0b" /> | <img width="400" alt="image" src="https://github.com/user-attachments/assets/60f5a552-7732-40cd-9624-b770a95ec06a" />
- |
+| <img width="400" alt="image" src="https://github.com/user-attachments/assets/0193ec24-9303-4d0b-8b98-68becf2a6f0b" /> | <img width="400" alt="image" src="https://github.com/user-attachments/assets/60f5a552-7732-40cd-9624-b770a95ec06a" /> |
 
 | Playlist | Search |
 |:---:|:---:|
