@@ -44,44 +44,46 @@
                             HorizontalAlignment="Center" 
                             VerticalAlignment="Center">
 
+                    <!-- Previous track -->
                     <Button Command="{Binding PlaybackViewModel.PreviousCommand}"
-                            Style="{StaticResource IconButton}" 
+                            Style="{StaticResource SquareButton}"
                             ToolTip="Play previous track.">
                         <TextBlock Text="◀◀"/>
                     </Button>
 
+                    <!-- Play/Pause -->
                     <Button Command="{Binding PlaybackViewModel.PlayPauseCommand}"
-                            Style="{StaticResource IconButton}"
+                            Style="{StaticResource SquareButton}"
                             ToolTip="Play/Pause">
-                        <TextBlock Text="{Binding PlaybackViewModel.PlayPauseLabel}"
-                                   FontSize="15"
-                                   Padding="0,0,0,3"/>
+                        <TextBlock Text="{Binding PlaybackViewModel.PlayPauseLabel}"/>
                     </Button>
 
+                    <!-- Stop -->
                     <Button Command="{Binding PlaybackViewModel.StopCommand}"
-                            Style="{StaticResource IconButton}"
+                            Style="{StaticResource SquareButton}"
                             ToolTip="Stop track.">
-                        <TextBlock Text="■" FontSize="15"/>
+                        <TextBlock Text="■"/>
                     </Button>
 
+                    <!-- Next track -->
                     <Button Command="{Binding PlaybackViewModel.NextCommand}"
-                            Style="{StaticResource IconButton}" 
+                            Style="{StaticResource SquareButton}" 
                             ToolTip="Play next track.">
                         <TextBlock Text="▶▶"/>
                     </Button>
 
+                    <!-- Repeat -->
                     <Button Command="{Binding PlaybackViewModel.CycleRepeatCommand}"
-                            Style="{StaticResource IconButton}" 
+                            Style="{StaticResource SquareButton}" 
                             ToolTip="Repeat All/One/OFF.">
-                        <TextBlock FontSize="20"
-                                   Text="{Binding PlaybackViewModel.RepeatLabel}"/>
+                        <TextBlock Text="{Binding PlaybackViewModel.RepeatLabel}"/>
                     </Button>
 
+                    <!-- Shuffle -->
                     <Button Command="{Binding PlaybackViewModel.ToggleShuffleCommand}"
-                            Style="{StaticResource IconButton}" 
+                            Style="{StaticResource SquareButton}" 
                             ToolTip="Shuffle ON/OFF.">
-                        <TextBlock FontSize="20"
-                                   Text="{Binding PlaybackViewModel.ShuffleLabel}"/>
+                        <TextBlock Text="{Binding PlaybackViewModel.ShuffleLabel}"/>
                     </Button>
 
                 </StackPanel>
@@ -93,9 +95,9 @@
                             VerticalAlignment="Center">
 
                     <Button Command="{Binding PlaybackViewModel.ToggleMuteCommand}"
-                            Style="{StaticResource IconButton}" ToolTip="Mute/Unmute volume.">
-                        <TextBlock FontSize="15"
-                                   Text="{Binding PlaybackViewModel.VolumeIcon}"/>
+                            Style="{StaticResource SquareButton}" 
+                            ToolTip="Mute/Unmute volume.">
+                        <TextBlock Text="{Binding PlaybackViewModel.VolumeIcon}"/>
                     </Button>
 
                     <Slider Width="150" Minimum="0" Maximum="1"

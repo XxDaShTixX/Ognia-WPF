@@ -195,7 +195,6 @@
                                     Content="📁"
                                     Command="{Binding OpenFolderCommand}"
                                     CommandParameter="{Binding MusicFolderPath}"
-                                    Style="{StaticResource PrimaryButton}"
                                     Width="30" Height="30"/>
                         </Grid>
 
@@ -218,7 +217,6 @@
                                     Content="📁"
                                     Command="{Binding OpenFolderCommand}"
                                     CommandParameter="{Binding AppDataFolderPath}"
-                                    Style="{StaticResource PrimaryButton}"
                                     Width="30" Height="30"/>
                         </Grid>
 
@@ -241,7 +239,6 @@
                                     Content="📁"
                                     Command="{Binding OpenFolderCommand}"
                                     CommandParameter="{Binding ThemesFolderPath}"
-                                    Style="{StaticResource PrimaryButton}"
                                     Width="30" Height="30"/>
                         </Grid>
                         

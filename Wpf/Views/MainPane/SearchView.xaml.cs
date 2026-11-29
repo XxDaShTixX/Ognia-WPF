@@ -22,7 +22,7 @@ public partial class SearchView : UserControl
         }
     }
 
-    private void Thumbnail_Click(object sender, MouseButtonEventArgs e)
+    private void Link_Click(object sender, RoutedEventArgs e)
     {
         if (sender is not FrameworkElement fe) return;
         if (fe.Tag is not string url || string.IsNullOrWhiteSpace(url)) return;

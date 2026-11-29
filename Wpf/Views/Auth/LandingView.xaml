@@ -19,14 +19,12 @@
 
             <Button Content="Continue as Guest"
                     Command="{Binding GuestCommand}"
-                    Style="{StaticResource PrimaryButton}"
-                    Width="240"
+                    Width="200"
                     HorizontalAlignment="Center"/>
 
             <Button Content="Log In"
                     Command="{Binding LoginCommand}"
-                    Style="{StaticResource PrimaryButton}"
-                    Width="240"
+                    Width="200"
                     HorizontalAlignment="Center"/>
         </StackPanel>
     </Grid>

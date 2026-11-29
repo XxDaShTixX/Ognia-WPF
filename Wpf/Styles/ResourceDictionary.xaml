@@ -1,69 +1,70 @@
 <ResourceDictionary xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
                     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
-
+    
+    <BooleanToVisibilityConverter x:Key="BoolToVisibility"/>
+    
     <!-- =============== BUTTON =============== -->
-    <!-- Base Button: defines all state colors once -->
     <Style x:Key="BaseButton" TargetType="Button">
+        <!-- Automatically applies to every TextBlock inside any Button using BaseButton -->
+        <Style.Resources>
+            <Style TargetType="TextBlock">
+                <Setter Property="Foreground"
+            Value="{Binding Foreground, RelativeSource={RelativeSource AncestorType=Button}}"/>
+            </Style>
+        </Style.Resources>
+
         <Setter Property="Width" Value="120"/>
         <Setter Property="Height" Value="40"/>
         <Setter Property="Margin" Value="5"/>
         <Setter Property="Background" Value="{DynamicResource ButtonBackgroundColor}"/>
         <Setter Property="Foreground" Value="{DynamicResource LightTextColor}"/>
-        <Setter Property="BorderThickness" Value="1"/>
         <Setter Property="BorderBrush" Value="{DynamicResource ButtonBorderBrushColor}"/>
+        <Setter Property="BorderThickness" Value="1"/>
         <Setter Property="Cursor" Value="Hand"/>
+
         <Setter Property="Template">
             <Setter.Value>
                 <ControlTemplate TargetType="Button">
-                    <Border x:Name="border"
+                    <Border x:Name="Border"
                         Background="{TemplateBinding Background}"
                         BorderBrush="{TemplateBinding BorderBrush}"
                         BorderThickness="{TemplateBinding BorderThickness}"
                         CornerRadius="4"
                         SnapsToDevicePixels="True">
-                        <ContentPresenter HorizontalAlignment="Center"
+                        <ContentPresenter x:Name="ContentPresenter"
+                                      HorizontalAlignment="Center"
                                       VerticalAlignment="Center"
-                                      RecognizesAccessKey="True"
-                                      TextElement.FontSize="{TemplateBinding FontSize}"
-                                      TextElement.Foreground="{TemplateBinding Foreground}"/>
+                                      RecognizesAccessKey="True"/>
                     </Border>
+                    <ControlTemplate.Triggers>
+                        <Trigger Property="IsMouseOver" Value="True">
+                            <Setter TargetName="Border" Property="Background" Value="{DynamicResource HoverButtonBackgroundColor}"/>
+                            <Setter Property="Foreground" Value="{DynamicResource HoverTextColor}"/>
+                        </Trigger>
+                        <Trigger Property="IsPressed" Value="True">
+                            <Setter TargetName="Border" Property="Background" Value="{DynamicResource PressedButtonBackgroundColor}"/>
+                            <Setter Property="Foreground" Value="{DynamicResource PressedButtonTextColor}"/>
+                        </Trigger>
+                        <Trigger Property="IsEnabled" Value="False">
+                            <Setter TargetName="Border" Property="Background" Value="{DynamicResource DisabledButtonBackgroundColor}"/>
+                            <Setter Property="Foreground" Value="{DynamicResource DisabledTextColor}"/>
+                        </Trigger>
+                    </ControlTemplate.Triggers>
                 </ControlTemplate>
             </Setter.Value>
         </Setter>
-
-        <!-- All state colors live here, once. Derived styles inherit these. -->
-        <Style.Triggers>
-            <Trigger Property="IsMouseOver" Value="True">
-                <Setter Property="Background" Value="{DynamicResource HoverButtonBackgroundColor}"/>
-                <Setter Property="Foreground" Value="{DynamicResource HoverTextColor}"/>
-            </Trigger>
-            <Trigger Property="IsPressed" Value="True">
-                <Setter Property="Background" Value="{DynamicResource PressedButtonBackgroundColor}"/>
-                <Setter Property="Foreground" Value="{DynamicResource PressedButtonTextColor}"/>
-            </Trigger>
-            <Trigger Property="IsEnabled" Value="False">
-                <Setter Property="Background" Value="{DynamicResource DisabledButtonBackgroundColor}"/>
-                <Setter Property="Foreground" Value="{DynamicResource DisabledTextColor}"/>
-            </Trigger>
-        </Style.Triggers>
     </Style>
 
-    <!-- Implicit Button -->
+    <!-- Applies BaseButton to all default Buttons -->
     <Style TargetType="Button" BasedOn="{StaticResource BaseButton}"/>
 
-    <!-- Icon variant: shape only -->
-    <Style x:Key="IconButton" TargetType="Button" BasedOn="{StaticResource BaseButton}">
+    <!-- SquareButton: only overrides Width and Height -->
+    <Style x:Key="SquareButton" TargetType="Button" BasedOn="{StaticResource BaseButton}">
         <Setter Property="Width" Value="30"/>
         <Setter Property="Height" Value="30"/>
-        <Setter Property="Margin" Value="5"/>
     </Style>
 
-    <!-- Primary variant: shape only (identical colors, kept as a named alias) -->
-    <Style x:Key="PrimaryButton" TargetType="Button" BasedOn="{StaticResource BaseButton}"/>
-
-    <!-- Navigation variant: shape + custom template.
-         Overrides Background/BorderBrush so it's transparent at rest;
-         hover/pressed/disabled still come from BaseButton's triggers. -->
+    <!-- Navigation button variant -->
     <Style x:Key="NavigationButton"
            TargetType="Button"
            BasedOn="{StaticResource BaseButton}">
@@ -92,9 +93,161 @@
             </Trigger>
 
         </Style.Triggers>
-
+    </Style>
+    
+    <!-- Button placed over cover image -->
+    <Style x:Key="CoverOverlayButton"
+           TargetType="Button"
+           BasedOn="{StaticResource SquareButton}">
+        <Setter Property="Background" Value="Transparent"/>
+        <Setter Property="BorderThickness" Value="0"/>
+        <Setter Property="Opacity" Value="0"/>
+        <Setter Property="HorizontalAlignment" Value="Center"/>
+        <Setter Property="VerticalAlignment" Value="Center"/>
+        <Setter Property="Template">
+            <Setter.Value>
+                <ControlTemplate TargetType="Button">
+                    <Border x:Name="Border"
+                            Background="Transparent"
+                            BorderBrush="{TemplateBinding BorderBrush}"
+                            BorderThickness="{TemplateBinding BorderThickness}"
+                            CornerRadius="4"
+                            SnapsToDevicePixels="True">
+                        <ContentPresenter x:Name="ContentPresenter"
+                                          HorizontalAlignment="Center"
+                                          VerticalAlignment="Center"
+                                          RecognizesAccessKey="True"/>
+                    </Border>
+                    <ControlTemplate.Triggers>
+                        <Trigger Property="IsPressed" Value="True">
+                            <Setter TargetName="Border" Property="Background" Value="#55000000"/>
+                        </Trigger>
+                    </ControlTemplate.Triggers>
+                </ControlTemplate>
+            </Setter.Value>
+        </Setter>
+        <Style.Triggers>
+            <DataTrigger Binding="{Binding IsMouseOver, RelativeSource={RelativeSource AncestorType=Border}}"
+                         Value="True">
+                <Setter Property="Opacity" Value="1"/>
+            </DataTrigger>
+        </Style.Triggers>
     </Style>
 
+    <!-- Transparent button -->
+    <Style x:Key="TransparentSquareButton"
+           TargetType="Button"
+           BasedOn="{StaticResource SquareButton}">
+        <Setter Property="Background" Value="Transparent"/>
+        <Setter Property="BorderBrush" Value="Transparent"/>
+        <Setter Property="BorderThickness" Value="0"/>
+        <Setter Property="Template">
+            <Setter.Value>
+                <ControlTemplate TargetType="Button">
+                    <Border x:Name="Border"
+                            Background="Transparent"
+                            BorderBrush="Transparent"
+                            BorderThickness="0"
+                            CornerRadius="4"
+                            SnapsToDevicePixels="True">
+                        <ContentPresenter x:Name="ContentPresenter"
+                                          HorizontalAlignment="Center"
+                                          VerticalAlignment="Center"
+                                          RecognizesAccessKey="True"/>
+                    </Border>
+                    <ControlTemplate.Triggers>
+                        <Trigger Property="IsMouseOver" Value="True">
+                            <Setter TargetName="Border" Property="Background" Value="{DynamicResource HoverButtonBackgroundColor}"/>
+                            <Setter Property="Foreground" Value="{DynamicResource HoverTextColor}"/>
+                        </Trigger>
+                        <Trigger Property="IsPressed" Value="True">
+                            <Setter TargetName="Border" Property="Background" Value="{DynamicResource PressedButtonBackgroundColor}"/>
+                            <Setter Property="Foreground" Value="{DynamicResource PressedButtonTextColor}"/>
+                        </Trigger>
+                        <Trigger Property="IsEnabled" Value="False">
+                            <Setter TargetName="Border" Property="Background" Value="Transparent"/>
+                            <Setter Property="Foreground" Value="{DynamicResource DisabledTextColor}"/>
+                        </Trigger>
+                    </ControlTemplate.Triggers>
+                </ControlTemplate>
+            </Setter.Value>
+        </Setter>
+    </Style>
+
+    <!-- =============== PLAYLIST PICKER POPUP =============== -->
+    <DataTemplate x:Key="PlaylistPickerPopupTemplate">
+        <Border Background="{DynamicResource SidebarBackgroundColor}"
+            BorderBrush="{DynamicResource ButtonBorderBrushColor}"
+            BorderThickness="1"
+            CornerRadius="4"
+            Padding="8"
+            Width="240">
+            <StackPanel>
+                <TextBlock Text="Playlists"
+                       FontWeight="Bold"
+                       HorizontalAlignment="Center"
+                       Margin="0,0,0,6"/>
+                <Separator Margin="0,0,0,6"/>
+
+                <TextBlock Text="Remove From"
+                       FontWeight="Bold"
+                       Margin="0,0,0,4"/>
+                <ItemsControl ItemsSource="{Binding ExistingPlaylists}">
+                    <ItemsControl.ItemTemplate>
+                        <DataTemplate>
+                            <Grid Margin="0,1">
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="*"/>
+                                    <ColumnDefinition Width="Auto"/>
+                                </Grid.ColumnDefinitions>
+                                <TextBlock Grid.Column="0"
+                                       Text="{Binding Name}"
+                                       VerticalAlignment="Center"/>
+                                <CheckBox Grid.Column="1"
+                                      IsChecked="{Binding IsInPlaylist, Mode=OneWay}"
+                                      Command="{Binding DataContext.TogglePlaylistCommand, RelativeSource={RelativeSource AncestorType=ItemsControl}}"
+                                      CommandParameter="{Binding}"
+                                      VerticalAlignment="Center"
+                                      Margin="8,0,0,0"/>
+                            </Grid>
+                        </DataTemplate>
+                    </ItemsControl.ItemTemplate>
+                </ItemsControl>
+
+                <Separator Margin="0,6"/>
+
+                <TextBlock Text="Add to"
+                       FontWeight="Bold"
+                       Margin="0,0,0,4"/>
+                <ItemsControl ItemsSource="{Binding OtherPlaylists}">
+                    <ItemsControl.ItemTemplate>
+                        <DataTemplate>
+                            <Grid Margin="0,1">
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="*"/>
+                                    <ColumnDefinition Width="Auto"/>
+                                </Grid.ColumnDefinitions>
+                                <TextBlock Grid.Column="0"
+                                       Text="{Binding Name}"
+                                       VerticalAlignment="Center"/>
+                                <CheckBox Grid.Column="1"
+                                      IsChecked="{Binding IsInPlaylist, Mode=OneWay}"
+                                      Command="{Binding DataContext.TogglePlaylistCommand, RelativeSource={RelativeSource AncestorType=ItemsControl}}"
+                                      CommandParameter="{Binding}"
+                                      VerticalAlignment="Center"
+                                      Margin="8,0,0,0"/>
+                            </Grid>
+                        </DataTemplate>
+                    </ItemsControl.ItemTemplate>
+                </ItemsControl>
+
+                <TextBlock Text="Loading..."
+                       Foreground="{DynamicResource DisabledTextColor}"
+                       Visibility="{Binding IsLoadingPlaylists, Converter={StaticResource BoolToVisibility}}"/>
+            </StackPanel>
+        </Border>
+    </DataTemplate>
+    
     <!-- =============== PANES =============== -->
     <Style x:Key="PaneBorder" TargetType="Border">
         <Setter Property="CornerRadius" Value="10"/>

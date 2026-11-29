@@ -15,28 +15,29 @@
             <StackPanel Orientation="Horizontal"
                         HorizontalAlignment="Center">
                 <!-- Remove from Playlist -->
-                <Button Content="🗙"
-                        FontSize="16"
-                        Command="{Binding RemoveCommand}"
-                        Style="{StaticResource IconButton}"
+                <Button Command="{Binding RemoveCommand}"
+                        Style="{StaticResource SquareButton}"
                         HorizontalAlignment="Center"
-                        ToolTip="Remove track from playlist"/>
+                        ToolTip="Remove track from playlist">
+                    <TextBlock Text="🗙"/>
+                </Button>
 
                 <!-- Download -->
-                <Button Content="⤓"
-                        FontSize="20"
+                <Button FontSize="18"
                         Command="{Binding DownloadCommand}"
-                        Style="{StaticResource IconButton}"
+                        Style="{StaticResource SquareButton}"
                         HorizontalAlignment="Center"
-                        ToolTip="Download track"/>
+                        ToolTip="Download track">
+                    <TextBlock Text="⤓"/>
+                </Button>
 
                 <!-- Remove Download -->
-                <Button Content="━"
-                        FontSize="20"
-                        Command="{Binding RemoveDownloadCommand}"
-                        Style="{StaticResource IconButton}"
+                <Button Command="{Binding RemoveDownloadCommand}"
+                        Style="{StaticResource SquareButton}"
                         HorizontalAlignment="Center"
-                        ToolTip="Remove download"/>
+                        ToolTip="Remove download">
+                    <TextBlock Text="━"/>
+                </Button>
             </StackPanel>
             
 
@@ -56,10 +57,11 @@
                         </DataTemplate>
                     </ComboBox.ItemTemplate>
                 </ComboBox>
-                <Button Content="⧉"
-                        Command="{Binding CopyCommand}"
-                        Style="{StaticResource IconButton}"
-                        ToolTip="Copy tracks to playlist"/>
+                <Button Command="{Binding CopyCommand}"
+                        Style="{StaticResource SquareButton}"
+                        ToolTip="Copy tracks to playlist">
+                    <TextBlock Text="⧉"/>
+                </Button>
             </StackPanel>
 
             <Separator/>
@@ -78,10 +80,11 @@
                         </DataTemplate>
                     </ComboBox.ItemTemplate>
                 </ComboBox>
-                <Button Content="→"
-                        Command="{Binding MoveCommand}"
-                        Style="{StaticResource IconButton}"
-                        ToolTip="Move tracks to playlist"/>
+                <Button Command="{Binding MoveCommand}"
+                        Style="{StaticResource SquareButton}"
+                        ToolTip="Move tracks to playlist">
+                    <TextBlock Text="→"/>
+                </Button>
             </StackPanel>
         </StackPanel>
     </ScrollViewer>
