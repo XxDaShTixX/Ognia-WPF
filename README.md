@@ -31,6 +31,7 @@ A Windows music player that turns YouTube links into a local, offline-capable li
 - **Playlists:** Create, rename, delete, reorder, and batch-download all tracks with status bar progress
 - **Tracks:** Add by YouTube URL, rename, remove, manage multiple tracks
 - **Playback controls:** Play/pause, stop, next/previous, seek, volume, mute, repeat (off/all/one), and shuffle
+- **Media keys:** Hardware media keys and headset buttons (play/pause, next, previous, stop) work globally via Win32 hotkeys
 - **Auto-generated covers:** 2×2 playlist covers stitched from track thumbnails
 - **Mini player:** Compact, always-on-top window with hover-to-reveal fade
 - **Custom themes:** Default, Dark, and Light themes (JSON-based and user-editable)
@@ -55,6 +56,7 @@ The client owns all local audio files, playback, settings, themes, and (in guest
 - **.NET 10** & **WPF**
 - **Architecture:** Plain MVVM (`INotifyPropertyChanged`, `ICommand`)
 - **Audio & Media:** `NAudio`, `YoutubeExplode`
+- **System integration:** Win32 `RegisterHotKey` (media keys); Windows SMTC planned for a future release
 
 ## 🚀 Getting Started
 
@@ -75,14 +77,6 @@ By default, the client looks for the backend at `https://localhost:7235`. You do
 To point the client to a different backend URL:
 - Edit `api.baseUrl` in `%LOCALAPPDATA%\Ognia\settings.json` after first launch, **or**
 - Update `ApiSettings.BaseUrl` in `Helpers/AppSettings.cs` before building.
-
-### 🎧 First Use
-
-1. Click **Continue as Guest** to start immediately without a server, or sign in if you have [Ognia-Server](https://github.com/XxDaShTixX/Ognia-Server) running.
-2. Create a playlist.
-3. Paste a YouTube URL (`youtube.com/watch?v=...`, `youtu.be/...`, or `music.youtube.com/watch?v=...`).
-4. Click **Download** to save the audio locally.
-5. Click **Play**.
 
 ### 📦 Building installers and releases
 
