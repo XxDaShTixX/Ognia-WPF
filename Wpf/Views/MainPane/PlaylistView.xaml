@@ -294,76 +294,8 @@
                                        StaysOpen="False"
                                        AllowsTransparency="True"
                                        IsOpen="{Binding IsPlaylistPickerOpen, Mode=TwoWay}">
-                                    <Border Background="{DynamicResource SidebarBackgroundColor}"
-                                            BorderBrush="{DynamicResource ButtonBorderBrushColor}"
-                                            BorderThickness="1"
-                                            CornerRadius="4"
-                                            Padding="8"
-                                            Width="240">
-                                        <StackPanel>
-                                            <TextBlock Text="Playlists"
-                                                       FontWeight="Bold"
-                                                       HorizontalAlignment="Center"
-                                                       Margin="0,0,0,6"/>
-                                            <Separator Margin="0,0,0,6"/>
-
-                                            <TextBlock Text="Remove From"
-                                                       FontWeight="Bold"
-                                                       Margin="0,0,0,4"/>
-                                            <ItemsControl ItemsSource="{Binding ExistingPlaylists}">
-                                                <ItemsControl.ItemTemplate>
-                                                    <DataTemplate>
-                                                        <Grid Margin="0,1">
-                                                            <Grid.ColumnDefinitions>
-                                                                <ColumnDefinition Width="*"/>
-                                                                <ColumnDefinition Width="Auto"/>
-                                                            </Grid.ColumnDefinitions>
-                                                            <TextBlock Grid.Column="0"
-                                                                       Text="{Binding Name}"
-                                                                       VerticalAlignment="Center"/>
-                                                            <CheckBox Grid.Column="1"
-                                                                      IsChecked="{Binding IsInPlaylist, Mode=OneWay}"
-                                                                      Command="{Binding DataContext.TogglePlaylistCommand, RelativeSource={RelativeSource AncestorType=ItemsControl}}"
-                                                                      CommandParameter="{Binding}"
-                                                                      VerticalAlignment="Center"
-                                                                      Margin="8,0,0,0"/>
-                                                        </Grid>
-                                                    </DataTemplate>
-                                                </ItemsControl.ItemTemplate>
-                                            </ItemsControl>
-
-                                            <Separator Margin="0,6"/>
-
-                                            <TextBlock Text="Add to"
-                                                       FontWeight="Bold"
-                                                       Margin="0,0,0,4"/>
-                                            <ItemsControl ItemsSource="{Binding OtherPlaylists}">
-                                                <ItemsControl.ItemTemplate>
-                                                    <DataTemplate>
-                                                        <Grid Margin="0,1">
-                                                            <Grid.ColumnDefinitions>
-                                                                <ColumnDefinition Width="*"/>
-                                                                <ColumnDefinition Width="Auto"/>
-                                                            </Grid.ColumnDefinitions>
-                                                            <TextBlock Grid.Column="0"
-                                                                       Text="{Binding Name}"
-                                                                       VerticalAlignment="Center"/>
-                                                            <CheckBox Grid.Column="1"
-                                                                      IsChecked="{Binding IsInPlaylist, Mode=OneWay}"
-                                                                      Command="{Binding DataContext.TogglePlaylistCommand, RelativeSource={RelativeSource AncestorType=ItemsControl}}"
-                                                                      CommandParameter="{Binding}"
-                                                                      VerticalAlignment="Center"
-                                                                      Margin="8,0,0,0"/>
-                                                        </Grid>
-                                                    </DataTemplate>
-                                                </ItemsControl.ItemTemplate>
-                                            </ItemsControl>
-
-                                            <TextBlock Text="Loading..."
-                                                       Foreground="{DynamicResource DisabledTextColor}"
-                                                       Visibility="{Binding IsLoadingPlaylists, Converter={StaticResource BoolToVisibility}}"/>
-                                        </StackPanel>
-                                    </Border>
+                                    <ContentControl Content="{Binding}"
+                                                    ContentTemplate="{StaticResource PlaylistPickerPopupTemplate}"/>
                                 </Popup>
 
                                 <!-- Checkbox -->
