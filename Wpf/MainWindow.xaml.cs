@@ -167,6 +167,7 @@ public partial class MainWindow : Window
 
         UpdateService.Instance.StateChanged -= OnUpdateStateChanged;
         Api.Unauthorized -= OnUnauthorized;
+        MediaKeyService.Instance.KeyPressed -= OnMediaKeyPressed;
 
         base.OnClosing(e);
     }
@@ -244,7 +245,43 @@ public partial class MainWindow : Window
         int preference = 2;
         DwmSetWindowAttribute(hwnd, 33, ref preference, sizeof(int));
 
+        MediaKeyService.Instance.Attach(hwnd);
+        MediaKeyService.Instance.KeyPressed += OnMediaKeyPressed;
+
         RestoreWindowBounds();
+    }
+
+    private void OnMediaKeyPressed(MediaKeyService.MediaKey key)
+    {
+        var playback = Navigator.Playback;
+        if (playback == null) return;
+
+        switch (key)
+        {
+            case MediaKeyService.MediaKey.PlayPause:
+                playback.PlayPause();
+                break;
+            case MediaKeyService.MediaKey.Next:
+                if (playback.NextCommand.CanExecute(null))
+                    playback.NextCommand.Execute(null);
+                break;
+            case MediaKeyService.MediaKey.Previous:
+                if (playback.PreviousCommand.CanExecute(null))
+                    playback.PreviousCommand.Execute(null);
+                break;
+            case MediaKeyService.MediaKey.Stop:
+                playback.Stop();
+                break;
+            case MediaKeyService.MediaKey.VolumeMute:
+                playback.ToggleMuteCommand.Execute(null);
+                break;
+            case MediaKeyService.MediaKey.VolumeDown:
+                playback.Volume = Math.Clamp(playback.Volume - 0.05, 0.0, 1.0);
+                break;
+            case MediaKeyService.MediaKey.VolumeUp:
+                playback.Volume = Math.Clamp(playback.Volume + 0.05, 0.0, 1.0);
+                break;
+        }
     }
 
     private IntPtr WndProc(IntPtr hwnd, int msg, IntPtr wParam, IntPtr lParam, ref bool handled)
