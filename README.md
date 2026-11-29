@@ -10,15 +10,16 @@ A Windows music player that turns YouTube links into a local, offline-capable li
 
 | Login | Library |
 |:---:|:---:|
-| <img src="https://github.com/user-attachments/assets/86eeb897-f972-4196-b861-edccf7a2a38b" width="400" /> | <img src="https://github.com/user-attachments/assets/3165d5d5-70d2-4b0a-b6d2-30e3b888feab" width="400"/> |
+| <img width="400" alt="image" src="https://github.com/user-attachments/assets/0193ec24-9303-4d0b-8b98-68becf2a6f0b" /> | <img width="400" alt="image" src="https://github.com/user-attachments/assets/60f5a552-7732-40cd-9624-b770a95ec06a" />
+ |
 
-| Playlist | Settings |
+| Playlist | Search |
 |:---:|:---:|
-| <img src="https://github.com/user-attachments/assets/d16d8f42-f1f8-4e40-8271-2846e2eb0544" width="400"/> | <img width="400" src="https://github.com/user-attachments/assets/f596fd7b-c906-4f42-91bc-65e44477b395" /> |
+| <img width="400" alt="image" src="https://github.com/user-attachments/assets/379a7350-e072-4567-95fd-66a323d2c1cb" /> | <img width="400" alt="image" src="https://github.com/user-attachments/assets/a9078a6d-8d6b-4dd6-90ac-b2f2475af0dc" /> |
 
-| Mini Player (Active) | Mini Player (Inactive) |
+| Settings | Mini Player (Active) |
 |:---:|:---:|
-| <img width="400" alt="image" src="https://github.com/user-attachments/assets/59c66794-54da-4a83-97c7-122b9f219ace" /> | <img width="400" src="https://github.com/user-attachments/assets/f50fdd56-57e3-4069-ad65-88450d97ecf1" /> |
+| <img width="400" alt="image" src="https://github.com/user-attachments/assets/4b6a4169-417e-4c0d-a639-0ed247cd772c" /> | <img width="400" src="https://github.com/user-attachments/assets/f50fdd56-57e3-4069-ad65-88450d97ecf1" /> |
 
 
 
@@ -95,39 +96,21 @@ Installed apps check GitHub on startup, download any newer release in the backgr
 
 ## 🔖 Versioning
 
-Ognia loosely follows Semantic Versioning while the project remains pre-1.0.
+Ognia loosely follows Semantic Versioning.
 
 ### Release guidelines
 
 ```text
-0.x.0   → New user-facing features
-0.x.y   → Bug fixes, polish, refactors, UI/UX improvements
+0.x+1.y   → New user-facing features
+0.x.y+1   → Bug fixes, polish, refactors, UI/UX improvements
 ```
-
-Examples:
-
-```text
-0.1.0
-- Search
-- Preview playback
-- Auto-updates
-
-0.1.1
-- Playlist drag-and-drop
-- Playlist deletion improvements
-- Window maximize fix
-
-0.2.0
-- Smart playlists
-- Lyrics support
-- Other major functionality
-```
-
 ### Pre-releases
 
 ```text
-0.2.0-alpha.1
-0.2.0-beta.1
+0.2.0-alpha.x
+0.2.0-alpha.x+1
+0.2.0-beta.x
+0.2.0-beta.x+1
 ```
 
 - Alpha = active testing
