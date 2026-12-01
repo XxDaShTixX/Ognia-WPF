@@ -29,12 +29,13 @@ A Windows music player that turns YouTube links into a local, offline-capable li
 - **Account sync:** Email/password login with JWT + refresh tokens, password reset/change, and one-click guest-to-account library upload (requires [Ognia-Server](https://github.com/XxDaShTixX/Ognia-Server))
 - **Library portability:** Export and import the guest library as JSON
 - **Playlists:** Create, rename, delete, reorder, and batch-download all tracks with status bar progress
-- **Tracks:** Add by YouTube URL, rename, remove, manage multiple tracks
+- **Tracks:** Add by YouTube or Spotify URL, rename, remove, and manage multiple tracks
 - **Playback controls:** Play/pause, stop, next/previous, seek, volume, mute, repeat (off/all/one), and shuffle
 - **Media keys:** Hardware media keys and headset buttons (play/pause, next, previous, stop) work globally via Win32 hotkeys
 - **Auto-generated covers:** 2×2 playlist covers stitched from track thumbnails
 - **Mini player:** Compact, always-on-top window with hover-to-reveal fade
 - **Custom themes:** Default, Dark, and Light themes (JSON-based and user-editable)
+- **Application logs:** Built-in log viewer with filtering, searching, log management, and diagnostics tools
 
 ## 🏗️ Architecture
 
@@ -49,13 +50,14 @@ A Windows music player that turns YouTube links into a local, offline-capable li
   settings + library
   + themes + cache
 ```
-The client owns all local audio files, playback, settings, themes, and (in guest mode) the local library. Audio bytes never pass through a server — `Ognia-WPF` downloads directly from YouTube via `YoutubeExplode`. In guest mode, track metadata lookups (title, duration, thumbnail) also run locally via `YoutubeExplode`.
+Audio bytes never pass through a server — `Ognia-WPF` downloads directly from YouTube via `YoutubeExplode`. Track and playlist imports can originate from YouTube or Spotify. Spotify imports are resolved locally to matching YouTube tracks before being stored in the library. In guest mode, metadata lookups are performed locally without requiring a backend.
 
 ## 🧰 Tech Stack
 
 - **.NET 10** & **WPF**
 - **Architecture:** Plain MVVM (`INotifyPropertyChanged`, `ICommand`)
 - **Audio & Media:** `NAudio`, `YoutubeExplode`
+- **Metadata Sources:** YouTube + Spotify URL resolution
 - **System integration:** Win32 `RegisterHotKey` (media keys); Windows SMTC planned for a future release
 
 ## 🚀 Getting Started
@@ -139,24 +141,40 @@ Ready for users?   → Stable release
 | `Themes/` | Theme JSON files (seeded from embedded defaults) |
 | `playlist-covers/` | Generated 2×2 cover collages |
 | `previews/` | Temporary search-result previews, wiped on exit |
+| `Logs/` | Daily application log files used by the diagnostics viewer |
 
 **Install** — `%LOCALAPPDATA%\Ognia\` (Velopack's install directory; separate from app data to avoid collisions on update).
 
 **Database** — `Server/database.db` (SQLite, created by `dotnet ef database update`).
 
-## 🎵 Track sources
+## 🎵 Track Sources
 
-Each track has a `(SourceName, SourceId)` pair — e.g. `("youtube", "dQw4w9WgXcQ")`. All of these URLs normalize to the same track:
+Tracks can be imported from either YouTube or Spotify.
 
-- `https://www.youtube.com/watch?v=dQw4w9WgXcQ`
-- `https://youtu.be/dQw4w9WgXcQ`
-- `https://music.youtube.com/watch?v=dQw4w9WgXcQ&t=42s`
+### Supported Sources
+
+- YouTube videos
+- YouTube Music tracks
+- YouTube playlists
+- Spotify tracks
+- Spotify playlists
+
+Spotify imports are resolved to matching YouTube tracks before being added to the library, ensuring a consistent playback and download pipeline regardless of source platform.
 
 ### ➕ Adding a new source
 
-Implement `ITrackSourceService` in the server (see `Server/Services/TrackSourceService/`), add a `TrackSource` enum member, add its wire name to `TrackSourceExtensions`, and register it in `Program.cs`.
+Track source integrations are located under:
 
-Note: the server currently registers a single `ITrackSourceService` (`YouTubeTrackSourceService`) and the add-track endpoint uses that one instance directly. To support multiple sources, change the registration to a collection (`IEnumerable<ITrackSourceService>`) and update the endpoint to dispatch by `CanHandle(url)` — the interface is already designed for this.
+```text
+Wpf/TrackSources/<Platform>
+```
+
+Each source provides:
+- Metadata resolution for individual tracks
+- Metadata resolution for playlists
+- Conversion of source metadata into playable tracks
+
+New sources can be added with minimal application changes by registering the source in the track source registry.
 
 ## 🤝 Contributing
 
