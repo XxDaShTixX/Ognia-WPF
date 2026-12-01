@@ -1,6 +1,7 @@
 ﻿using NAudio.Wave;
 using Ognia.Wpf.Configuration;
 using Ognia.Wpf.Enums;
+using Ognia.Wpf.Services;
 using Ognia.Wpf.Session;
 using System.Collections.ObjectModel;
 using System.IO;
@@ -49,6 +50,9 @@ public class PlaybackViewModel : ViewModelBase, IDisposable
         ToggleMuteCommand = new RelayCommand(_ => ToggleMute());
         CycleRepeatCommand = new RelayCommand(_ => CycleRepeat());
         ToggleShuffleCommand = new RelayCommand(_ => IsShuffleOn = !IsShuffleOn);
+
+        // Log
+        ErrorOccurred += t => NotificationService.Instance.Error($"Error occurred during playback: {t}");
     }
 
     private async Task<IWavePlayer?> StartOutputAsync(AudioFileReader reader)

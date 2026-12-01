@@ -1,6 +1,8 @@
 ﻿using Ognia.Wpf.Models.Local;
 using Ognia.Wpf.Models.Playlist;
 using Ognia.Wpf.Models.Track;
+using Ognia.Wpf.Services;
+using Ognia.Wpf.TrackSources;
 using Ognia.Wpf.YouTube;
 
 namespace Ognia.Wpf.Repos;
@@ -13,6 +15,8 @@ public class LocalMusicRepo : IMusicRepo
 {
     private readonly LocalLibraryStore _store = new();
     private readonly YouTubeUrlParser _youtube = new();
+
+    private enum AddOutcome { Added, AlreadyPresent, NoMatch, Failed }
 
     #region Playlists
 
@@ -171,123 +175,18 @@ public class LocalMusicRepo : IMusicRepo
         if (string.IsNullOrWhiteSpace(url))
             return (false, "URL is required.", 0, 0);
 
-        if (!_youtube.CanHandle(url))
+        // Playlist path
+        var listResolver = TrackSourceRegistry.FindListResolver(url);
+        if (listResolver != null)
+            return await AddPlaylistUrlAsync(playlistId, listResolver, url, progress);
+
+        // Single-track path
+        var singleResolver = TrackSourceRegistry.FindSingleResolver(url);
+        if (singleResolver == null)
             return (false, "Unsupported URL for any configured source.", 0, 0);
 
-        List<string> urls;
-        if (_youtube.IsPlaylistUrl(url))
-        {
-            try
-            {
-                var ids = await _youtube.FetchPlaylistVideoIdsAsync(url);
-                if (ids.Count == 0)
-                    return (false, "Playlist is empty or could not be read.", 0, 0);
-
-                urls = ids.Select(id => $"https://www.youtube.com/watch?v={id}").ToList();
-            }
-            catch (Exception ex)
-            {
-                return (false, $"Failed to read playlist: {ex.Message}", 0, 0);
-            }
-        }
-        else
-        {
-            urls = new List<string> { url };
-        }
-
-        var added = 0;
-        var skipped = 0;
-        for (var i = 0; i < urls.Count; i++)
-        {
-            if (urls.Count > 1)
-                progress?.Report($"Adding {i + 1}/{urls.Count}…");
-
-            var single = await AddSingleTrackAsync(playlistId, urls[i]);
-            if (single.Success) added++; else skipped++;
-        }
-
-        return (true, null, added, skipped);
-    }
-
-    private async Task<(bool Success, string? Error, TrackResponse? Data)> AddSingleTrackAsync(
-    int playlistId, string url)
-    {
-        if (string.IsNullOrWhiteSpace(url))
-            return (false, "URL is required.", null);
-
-        var library = _store.Load();
-        var playlist = library.Playlists.FirstOrDefault(p => p.Id == playlistId);
-        if (playlist == null)
-            return (false, "Playlist not found.", null);
-
-        if (!_youtube.CanHandle(url))
-            return (false, "Unsupported URL for any configured source.", null);
-
-        var sourceId = _youtube.ExtractId(url);
-        if (string.IsNullOrWhiteSpace(sourceId))
-            return (false, "Could not extract a valid identifier from the URL.", null);
-
-        var track = library.Tracks.FirstOrDefault(t =>
-            t.SourceName == _youtube.SourceName && t.SourceId == sourceId);
-
-        if (track == null)
-        {
-            TrackMetadataModel metadata;
-            try
-            {
-                metadata = await _youtube.FetchMetadataAsync(sourceId);
-            }
-            catch (Exception ex)
-            {
-                return (false, $"Failed to fetch track metadata: {ex.Message}", null);
-            }
-
-            var nextTrackId = library.Tracks.Count == 0
-                ? 1
-                : library.Tracks.Max(t => t.Id) + 1;
-
-            track = new LocalTrackModel
-            {
-                Id = nextTrackId,
-                SourceName = _youtube.SourceName,
-                SourceId = sourceId,
-                Name = metadata.Name,
-                Duration = metadata.Duration,
-                ThumbnailUrl = metadata.ThumbnailUrl
-            };
-
-            library.Tracks.Add(track);
-        }
-
-        if (playlist.Tracks.Any(pt => pt.TrackId == track.Id))
-            return (false, "Track already in this playlist.", null);
-
-        // Deduplicate the display name within this playlist.
-        track.Name = GetUniqueTrackName(library, playlist, track.Name);
-
-        var nextPosition = playlist.Tracks.Count == 0
-            ? 0
-            : playlist.Tracks.Max(pt => pt.Position) + 1;
-
-        playlist.Tracks.Add(new LocalPlaylistTrackModel
-        {
-            TrackId = track.Id,
-            Position = nextPosition,
-            AddedAt = DateTime.UtcNow
-        });
-
-        _store.Save(library);
-
-        return (true, null, new TrackResponse
-        {
-            Id = track.Id,
-            SourceName = track.SourceName,
-            SourceId = track.SourceId,
-            Name = track.Name,
-            Duration = track.Duration,
-            ThumbnailUrl = track.ThumbnailUrl,
-            Position = nextPosition
-        });
+        var single = await AddSingleResolvedTrackAsync(playlistId, singleResolver, url);
+        return single.Success ? (true, null, 1, 0) : (false, single.Error, 0, 0);
     }
 
     public Task<(bool Success, string? Error)> RemoveTrackAsync(int playlistId, int trackId)
@@ -473,6 +372,158 @@ public class LocalMusicRepo : IMusicRepo
 
         _store.Save(library);
         return Task.FromResult(new BulkTrackResult(moved, skipped, errors));
+    }
+
+    private async Task<(bool Success, string? Error, int Added, int Skipped)> AddPlaylistUrlAsync(
+        int playlistId,
+        ITrackListMetadataResolver resolver,
+        string url,
+        IProgress<string>? progress)
+    {
+        var logger = FileLogService.Instance;
+        logger.Info($"Starting playlist import: {url}", "PlaylistImport");
+
+        IReadOnlyList<TrackMetadata> metas;
+        try
+        {
+            metas = await resolver.ResolveAsync(url);
+        }
+        catch (Exception ex)
+        {
+            logger.Error("Failed to read playlist.", ex, "PlaylistImport");
+            return (false, $"Failed to read playlist: {ex.Message}", 0, 0);
+        }
+
+        if (metas.Count == 0)
+        {
+            logger.Warning("Playlist was empty or could not be read.", "PlaylistImport");
+            return (false, "Playlist is empty or could not be read.", 0, 0);
+        }
+
+        var added = 0;
+        var skipped = 0;
+        var noMatch = 0;
+
+        for (var i = 0; i < metas.Count; i++)
+        {
+            progress?.Report($"Resolving {i + 1}/{metas.Count}: {metas[i].Name}…");
+
+            var outcome = await AddResolvedMetadataAsync(playlistId, metas[i]);
+            switch (outcome)
+            {
+                case AddOutcome.Added: added++; break;
+                case AddOutcome.NoMatch: noMatch++; break;
+                default: skipped++; break;
+            }
+        }
+
+        var message = noMatch > 0
+            ? $"Added {added} of {metas.Count} track(s). {noMatch} had no YouTube match."
+            : null;
+
+        return (true, message, added, skipped);
+    }
+
+    private async Task<(bool Success, string? Error)> AddSingleResolvedTrackAsync(
+        int playlistId, ITrackMetadataResolver resolver, string url)
+    {
+        TrackMetadata? meta;
+        try
+        {
+            meta = await resolver.ResolveAsync(url);
+        }
+        catch (Exception ex)
+        {
+            return (false, $"Failed to resolve URL: {ex.Message}");
+        }
+
+        if (meta == null)
+            return (false, "Could not resolve URL to track metadata.");
+
+        return await AddResolvedMetadataAsync(playlistId, meta) switch
+        {
+            AddOutcome.Added => (true, null),
+            AddOutcome.AlreadyPresent => (false, "Track already in this playlist."),
+            AddOutcome.NoMatch => (false,
+                $"No YouTube match for '{meta.Artist} — {meta.Name}'."),
+            _ => (false, "Failed to add track.")
+        };
+    }
+
+    /// <summary>
+    /// The single funnel: takes metadata from any source, bridges it to a playable
+    /// source if needed, then writes it to the library. All add paths (single URL,
+    /// playlist URL) converge here so behavior stays consistent.
+    /// </summary>
+    private async Task<AddOutcome> AddResolvedMetadataAsync(int playlistId, TrackMetadata meta)
+    {
+        var playable = meta;
+
+        // Bridge non-playable sources.
+        if (!TrackSourceRegistry.PlayableSources.Contains(meta.SourceName))
+        {
+            var (bridged, _) = await TrackSourceRegistry.Bridge.ResolveAsync(meta);
+            if (bridged == null) return AddOutcome.NoMatch;
+            playable = bridged;
+        }
+
+        // Defensive guard — the bridge or a resolver misconfiguration should never
+        // let a non-playable source through.
+        if (!TrackSourceRegistry.PlayableSources.Contains(playable.SourceName))
+            return AddOutcome.Failed;
+
+        return await PersistTrackAsync(playlistId, playable);
+    }
+
+    /// <summary>
+    /// Writes a playable track to the library. Handles deduplication, unique name
+    /// assignment, and position. Reuses the existing library store directly.
+    /// </summary>
+    private Task<AddOutcome> PersistTrackAsync(int playlistId, TrackMetadata playable)
+    {
+        var library = _store.Load();
+        var playlist = library.Playlists.FirstOrDefault(p => p.Id == playlistId);
+        if (playlist == null) return Task.FromResult(AddOutcome.Failed);
+
+        var track = library.Tracks.FirstOrDefault(t =>
+            t.SourceName == playable.SourceName && t.SourceId == playable.SourceId);
+
+        if (track == null)
+        {
+            var nextTrackId = library.Tracks.Count == 0
+                ? 1
+                : library.Tracks.Max(t => t.Id) + 1;
+
+            track = new LocalTrackModel
+            {
+                Id = nextTrackId,
+                SourceName = playable.SourceName,
+                SourceId = playable.SourceId,
+                Name = playable.Name,
+                Duration = playable.Duration,
+                ThumbnailUrl = playable.ThumbnailUrl
+            };
+            library.Tracks.Add(track);
+        }
+
+        if (playlist.Tracks.Any(pt => pt.TrackId == track.Id))
+            return Task.FromResult(AddOutcome.AlreadyPresent);
+
+        track.Name = GetUniqueTrackName(library, playlist, track.Name);
+
+        var nextPosition = playlist.Tracks.Count == 0
+            ? 0
+            : playlist.Tracks.Max(pt => pt.Position) + 1;
+
+        playlist.Tracks.Add(new LocalPlaylistTrackModel
+        {
+            TrackId = track.Id,
+            Position = nextPosition,
+            AddedAt = DateTime.UtcNow
+        });
+
+        _store.Save(library);
+        return Task.FromResult(AddOutcome.Added);
     }
 
     #endregion

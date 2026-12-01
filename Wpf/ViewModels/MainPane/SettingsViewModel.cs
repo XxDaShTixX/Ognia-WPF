@@ -51,6 +51,8 @@ public sealed class SettingsViewModel : ViewModelBase
             p => OpenFolder(p as string),
             p => p is string s && !string.IsNullOrWhiteSpace(s));
 
+        ShowLogsCommand = new RelayCommand(_nav.ShowLogs);
+
         AvailableThemes = ThemeService.EnumerateThemes();
 
         var applied = ThemeService.ActiveThemeFileName
@@ -146,6 +148,7 @@ public sealed class SettingsViewModel : ViewModelBase
     public string ThemesFolderPath => AppPaths.ThemesFolder;
 
     public RelayCommand OpenFolderCommand { get; }
+    public RelayCommand ShowLogsCommand { get; }
 
     private void OpenFolder(string? path)
     {

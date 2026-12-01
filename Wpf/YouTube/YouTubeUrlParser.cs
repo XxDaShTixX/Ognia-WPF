@@ -1,4 +1,5 @@
 ﻿using Ognia.Wpf.Models.Local;
+using Ognia.Wpf.TrackSources;
 using YoutubeExplode;
 
 namespace Ognia.Wpf.YouTube;
@@ -10,7 +11,7 @@ namespace Ognia.Wpf.YouTube;
 /// </summary>
 public class YouTubeUrlParser
 {
-    private readonly YoutubeClient _client = new();
+    private YoutubeClient Client => YouTubeClientProvider.Client;
 
     public string SourceName => "youtube";
 
@@ -80,7 +81,7 @@ public class YouTubeUrlParser
             throw new InvalidOperationException("Could not extract playlist ID from URL.");
 
         var ids = new List<string>();
-        await foreach (var video in _client.Playlists.GetVideosAsync(playlistId, ct))
+        await foreach (var video in Client.Playlists.GetVideosAsync(playlistId, ct))
         {
             if (!string.IsNullOrWhiteSpace(video.Id))
                 ids.Add(video.Id);
@@ -110,18 +111,21 @@ public class YouTubeUrlParser
         return null;
     }
 
-    public async Task<TrackMetadataModel> FetchMetadataAsync(string sourceId, CancellationToken ct = default)
+    public async Task<TrackMetadata> FetchMetadataAsync(string sourceId, CancellationToken ct = default)
     {
-        var video = await _client.Videos.GetAsync(sourceId, ct);
+        var video = await Client.Videos.GetAsync(sourceId, ct);
 
-        return new TrackMetadataModel
+        return new TrackMetadata
         {
+            SourceName = SourceName,
+            SourceId = sourceId,
             Name = video.Title,
+            Artist = video.Author.ChannelTitle,
+            Duration = video.Duration ?? TimeSpan.Zero,
             ThumbnailUrl = video.Thumbnails
                 .OrderByDescending(t => t.Resolution.Width)
                 .Select(t => t.Url)
-                .FirstOrDefault() ?? string.Empty,
-            Duration = video.Duration ?? TimeSpan.Zero
+                .FirstOrDefault() ?? string.Empty
         };
     }
 

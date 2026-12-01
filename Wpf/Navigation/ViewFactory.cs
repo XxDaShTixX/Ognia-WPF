@@ -42,4 +42,12 @@ public sealed class ViewFactory : IViewFactory
     {
         return new SettingsView(api, navigator, session);
     }
+
+    public LogView CreateLogView()
+    {
+        return new LogView
+        {
+            DataContext = new LogViewModel()
+        };
+    }
 }

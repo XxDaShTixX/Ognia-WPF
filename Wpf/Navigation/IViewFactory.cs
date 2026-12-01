@@ -17,4 +17,6 @@ public interface IViewFactory
         ApiClientService api,
         IAppNavigator navigator,
         AppSession session);
+
+    LogView CreateLogView();
 }
