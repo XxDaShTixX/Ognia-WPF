@@ -283,8 +283,10 @@ public sealed class PlaylistViewModel : ViewModelBase
 
     private async Task ConfirmAddTrackAsync()
     {
+        // If no playlist is selected, do nothing
         if (Session.SelectedPlaylist == null) return;
 
+        // URL to parse and add
         var url = _addTrackUrl.Trim();
         if (string.IsNullOrWhiteSpace(url))
         {
@@ -292,8 +294,10 @@ public sealed class PlaylistViewModel : ViewModelBase
             return;
         }
 
+        // Get selected playlist id
         var playlistId = Session.SelectedPlaylist.Id;
 
+        // Close UI prompt for URL
         CloseAddTrack();
 
         await Session.RunBusyAsync(async () =>
