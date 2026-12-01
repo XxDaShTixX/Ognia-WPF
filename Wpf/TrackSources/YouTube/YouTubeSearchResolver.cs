@@ -1,5 +1,4 @@
-﻿using Ognia.Wpf.TrackSources;
-using Ognia.Wpf.YouTube;
+﻿using Ognia.Wpf.YouTube;
 using YoutubeExplode.Search;
 
 namespace Ognia.Wpf.TrackSources.YouTube;

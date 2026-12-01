@@ -5,7 +5,6 @@ using Ognia.Wpf.Models.Playlist;
 using Ognia.Wpf.Repos;
 using Ognia.Wpf.Services;
 using Ognia.Wpf.Session;
-using Ognia.Wpf.ViewModels;
 using Ognia.Wpf.ViewModels.Shell;
 using Ognia.Wpf.Views.Auth;
 using Ognia.Wpf.Views.RightPane;
@@ -170,6 +169,12 @@ public sealed class AppNavigator : IAppNavigator
                 _api,
                 this,
                 _context!.Session));
+    }
+
+    public void ShowLogs()
+    {
+        ClearRightPane();
+        MainContentChanged?.Invoke(_viewFactory.CreateLogView());
     }
 
     public void ShowSearch()

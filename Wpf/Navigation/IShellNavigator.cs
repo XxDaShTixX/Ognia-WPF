@@ -16,6 +16,7 @@ public interface IShellNavigator
     void ShowLibrary();
     void ShowPlaylist(PlaylistResponse playlist);
     void ShowSettings();
+    void ShowLogs();
     void ShowSearch();
 
     void ShowTrackDetails(object? trackViewModel);

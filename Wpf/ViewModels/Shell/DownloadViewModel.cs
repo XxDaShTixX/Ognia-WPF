@@ -1,4 +1,5 @@
 ﻿using Ognia.Wpf.Library;
+using Ognia.Wpf.Services;
 using Ognia.Wpf.YouTube;
 using System.Windows.Input;
 
@@ -36,6 +37,11 @@ public class DownloadViewModel : ViewModelBase
         RemoveAllDownloadsCommand = new RelayCommand(
             _ => RemoveAllDownloads(),
             _ => Tracks != null && Tracks.Any(t => t.IsDownloaded));
+
+        // Route to logging
+        ErrorOccurred += t => NotificationService.Instance.Error($"Error occurred during download: {t}");
+        ProgressReported += t => NotificationService.Instance.Info($"Download progress reported: {t}");
+
     }
 
     #region Owner-supplied state
@@ -186,7 +192,9 @@ public class DownloadViewModel : ViewModelBase
         IsDownloading = true;
         try
         {
-            await EnsureDownloadedAsync(SelectedTrack);
+            var downloaded = await EnsureDownloadedAsync(SelectedTrack);
+            if (downloaded)
+                NotificationService.Instance.Info($"Downloaded '{SelectedTrack.Name}'.");
         }
         finally
         {
@@ -210,6 +218,7 @@ public class DownloadViewModel : ViewModelBase
 
         SelectedTrack.IsDownloaded = false;
         CommandManager.InvalidateRequerySuggested();
+        NotificationService.Instance.Info($"Removed download for '{SelectedTrack.Name}'.");
     }
 
     /// <summary>
@@ -259,11 +268,10 @@ public class DownloadViewModel : ViewModelBase
         if (failed > 0)
         {
             ErrorOccurred?.Invoke($"{failed} track(s) failed to download.");
-            ProgressReported?.Invoke($"{failed} track(s) failed to download.");
         }
         else
         {
-            ProgressReported?.Invoke($"Downloaded {pending.Count} track(s).");
+            NotificationService.Instance.Info($"Downloaded {pending.Count} track(s).");
         }
     }
 
@@ -298,6 +306,8 @@ public class DownloadViewModel : ViewModelBase
 
         if (failed > 0)
             ErrorOccurred?.Invoke($"{failed} file(s) could not be deleted.");
+        else
+            NotificationService.Instance.Info($"Removed downloads for {downloaded.Count} track(s).");
     }
 
     #endregion

@@ -25,6 +25,11 @@ public static class AppPaths
         Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData), "Ognia", "Themes");
 
     /// <summary>
+    /// Folder where Ognia stores structured application logs.
+    /// </summary>
+    public static string LogsFolder => Path.Combine(AppDataFolder, "Logs");
+
+    /// <summary>
     /// The file path for the settings file.
     /// C:\Users\<Username>\AppData\Roaming\Ognia\settings.json
     /// </summary>

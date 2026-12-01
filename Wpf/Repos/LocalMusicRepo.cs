@@ -1,6 +1,7 @@
 ﻿using Ognia.Wpf.Models.Local;
 using Ognia.Wpf.Models.Playlist;
 using Ognia.Wpf.Models.Track;
+using Ognia.Wpf.Services;
 using Ognia.Wpf.TrackSources;
 using Ognia.Wpf.YouTube;
 
@@ -379,6 +380,9 @@ public class LocalMusicRepo : IMusicRepo
         string url,
         IProgress<string>? progress)
     {
+        var logger = FileLogService.Instance;
+        logger.Info($"Starting playlist import: {url}", "PlaylistImport");
+
         IReadOnlyList<TrackMetadata> metas;
         try
         {
@@ -386,11 +390,15 @@ public class LocalMusicRepo : IMusicRepo
         }
         catch (Exception ex)
         {
+            logger.Error("Failed to read playlist.", ex, "PlaylistImport");
             return (false, $"Failed to read playlist: {ex.Message}", 0, 0);
         }
 
         if (metas.Count == 0)
+        {
+            logger.Warning("Playlist was empty or could not be read.", "PlaylistImport");
             return (false, "Playlist is empty or could not be read.", 0, 0);
+        }
 
         var added = 0;
         var skipped = 0;

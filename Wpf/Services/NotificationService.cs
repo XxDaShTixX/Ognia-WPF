@@ -7,6 +7,8 @@ public sealed class NotificationService : ViewModelBase, INotificationService
 {
     public static NotificationService Instance { get; } = new();
 
+    private readonly ILogService _logger = FileLogService.Instance;
+
     private NotificationService()
     {
     }
@@ -40,6 +42,7 @@ public sealed class NotificationService : ViewModelBase, INotificationService
 
     public void Info(string message)
     {
+        _logger.Info(message, "Notification");
         IsError = false;
         Message = message;
 
@@ -48,6 +51,7 @@ public sealed class NotificationService : ViewModelBase, INotificationService
 
     public void Error(string message)
     {
+        _logger.Error(message, source: "Notification");
         StopTimer();
 
         IsError = true;

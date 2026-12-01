@@ -46,8 +46,8 @@ public sealed class AppSession : ViewModelBase
         };
 
         // Hook up ViewModel level errors to the status bar
-        Playback.ErrorOccurred += msg => NotificationService.Instance.Info(msg);
-        Download.ErrorOccurred += msg => NotificationService.Instance.Info(msg);
+        Playback.ErrorOccurred += msg => NotificationService.Instance.Error(msg);
+        Download.ErrorOccurred += msg => NotificationService.Instance.Error(msg);
         Download.ProgressReported += msg => NotificationService.Instance.Info(msg);
     }
 

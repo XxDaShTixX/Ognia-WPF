@@ -9,7 +9,7 @@
                        Style="{StaticResource TitleText}"
                        HorizontalAlignment="Left"
                        Margin="0,0,0,10"/>
-
+            
             <ScrollViewer VerticalScrollBarVisibility="Auto"
                           HorizontalScrollBarVisibility="Disabled">
                 
@@ -245,6 +245,18 @@
                         <Separator Width="500"/>
                         
                     </StackPanel>
+
+                    <!-- Diagnostics -->
+                    <StackPanel HorizontalAlignment="Center">
+                        <TextBlock Text="Diagnostics"
+                                   HorizontalAlignment="Center"
+                                   Style="{StaticResource SubtitleText}"/>
+                        <Button Content="View Logs"
+                                Command="{Binding ShowLogsCommand}"
+                                ToolTip="View application activity, warnings, and errors"/>
+                    </StackPanel>
+
+                    <Separator Width="500"/>
 
 
                     <!-- Updates -->

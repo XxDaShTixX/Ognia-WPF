@@ -92,7 +92,7 @@ public sealed class LoginViewModel : ViewModelBase
 
         if (!result.Success || result.Data == null)
         {
-            NotificationService.Instance.Error("Login failed.");
+            NotificationService.Instance.Error(result.Error ?? "Login failed.");
             return;
         }
 
@@ -116,7 +116,7 @@ public sealed class LoginViewModel : ViewModelBase
 
         if (!result.Success)
         {
-            NotificationService.Instance.Info("Registration failed.");
+            NotificationService.Instance.Error(result.Error ?? "Registration failed.");
             return;
         }
 
