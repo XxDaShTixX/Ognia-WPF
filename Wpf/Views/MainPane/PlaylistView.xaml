@@ -11,6 +11,7 @@
                     <Grid.ColumnDefinitions>
                         <ColumnDefinition Width="Auto"/>
                         <ColumnDefinition Width="*"/>
+                        <ColumnDefinition Width="Auto"/>
                     </Grid.ColumnDefinitions>
 
                     <Border Grid.Column="0" Width="120" Height="120" CornerRadius="8"
@@ -247,6 +248,43 @@
                             </Button>
                         </StackPanel>
                     </Grid>
+
+                    <!-- Supported Platforms Icons -->
+                    <StackPanel Grid.Column="2"
+                                HorizontalAlignment="Right"
+                                VerticalAlignment="Top"
+                                Visibility="{Binding IsAddTrackOpen, Converter={StaticResource BoolToVisibility}}">
+
+                        <TextBlock Text="Supported Platforms"
+                                   FontWeight="SemiBold"
+                                   Foreground="{DynamicResource DisabledTextColor}"
+                                   HorizontalAlignment="Center"
+                                   Margin="0,0,0,8"/>
+
+                        <StackPanel Orientation="Horizontal">
+
+                            <!-- YouTube -->
+                            <Border Width="50"
+                                    Height="50"
+                                    Margin="0,0,8,0">
+                                <Image Source="/Assets/Platforms/youtube.png"
+                                       Margin="5"
+                                       Stretch="Uniform"
+                                       ToolTip="YouTube Track/Playlist"/>
+                            </Border>
+
+                            <!-- Spotify -->
+                            <Border Width="50"
+                                    Height="50">
+                                <Image Source="/Assets/Platforms/spotify.png"
+                                       Margin="5"
+                                       Stretch="Uniform"
+                                       ToolTip="Spotify Track/Playlist"/>
+                            </Border>
+
+                        </StackPanel>
+
+                    </StackPanel>
                 </Grid>
             </Border>
 
