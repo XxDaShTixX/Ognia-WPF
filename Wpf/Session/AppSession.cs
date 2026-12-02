@@ -333,6 +333,28 @@ public sealed class AppSession : ViewModelBase
         Playback?.RebindCurrentTrack();
     }
 
+    public void AppendSelectedPlaylistTrack(TrackResponse track)
+    {
+        if (SelectedPlaylist == null || SelectedPlaylistTracks.Any(t => t.Id == track.Id))
+            return;
+
+        var row = new TrackRowViewModel(
+            track, SelectedPlaylist.Name, this,
+            OnRowPlayRequested,
+            OnRowMoreRequested,
+            OnRowRenameRequested,
+            OnRowRemoveRequested,
+            OnRowDownloadRequested,
+            OnRowRemoveDownloadRequested);
+        row.SelectionChanged += OnRowSelectionChanged;
+        SelectedPlaylistTracks.Add(row);
+
+        if (IsFilterActive && row.Name.Contains(PlaylistFilter.Trim(), StringComparison.OrdinalIgnoreCase))
+            FilteredPlaylistTracks.Add(row);
+
+        ReindexTracks();
+    }
+
     /// <summary>
     /// Reassigns 1-based DisplayOrder to match the current collection order.
     /// </summary>

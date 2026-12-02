@@ -170,7 +170,7 @@ public class LocalMusicRepo : IMusicRepo
     #region Tracks
 
     public async Task<(bool Success, string? Error, int Added, int Skipped)> AddTracksAsync(
-    int playlistId, string url, IProgress<string>? progress = null)
+    int playlistId, string url, IProgress<TrackAddProgress>? progress = null)
     {
         if (string.IsNullOrWhiteSpace(url))
             return (false, "URL is required.", 0, 0);
@@ -378,7 +378,7 @@ public class LocalMusicRepo : IMusicRepo
         int playlistId,
         ITrackListMetadataResolver resolver,
         string url,
-        IProgress<string>? progress)
+        IProgress<TrackAddProgress>? progress)
     {
         var logger = FileLogService.Instance;
         logger.Info($"Starting playlist import: {url}", "PlaylistImport");
@@ -404,17 +404,45 @@ public class LocalMusicRepo : IMusicRepo
         var skipped = 0;
         var noMatch = 0;
 
-        for (var i = 0; i < metas.Count; i++)
-        {
-            progress?.Report($"Resolving {i + 1}/{metas.Count}: {metas[i].Name}…");
+        var library = _store.Load();
+        var playlist = library.Playlists.FirstOrDefault(p => p.Id == playlistId);
+        if (playlist == null)
+            return (false, "Playlist not found.", 0, 0);
 
-            var outcome = await AddResolvedMetadataAsync(playlistId, metas[i]);
-            switch (outcome)
-            {
-                case AddOutcome.Added: added++; break;
-                case AddOutcome.NoMatch: noMatch++; break;
-                default: skipped++; break;
-            }
+        try
+        {
+                for (var i = 0; i < metas.Count; i++)
+                {
+                    progress?.Report(new TrackAddProgress
+                    {
+                        Current = i + 1,
+                        Total = metas.Count,
+                        Message = $"Resolving {i + 1}/{metas.Count}: {metas[i].Name}…"
+                    });
+
+                    var result = await ResolveAndPersistAsync(playlistId, metas[i], library);
+                    switch (result.Outcome)
+                    {
+                        case AddOutcome.Added:
+                            added++;
+                            progress?.Report(new TrackAddProgress
+                            {
+                                Current = i + 1,
+                                Total = metas.Count,
+                                Track = result.Track,
+                                Message = $"Added {i + 1}/{metas.Count}: {result.Track?.Name}"
+                            });
+                            if (added % 10 == 0)
+                                _store.Save(library);
+                            break;
+                        case AddOutcome.NoMatch: noMatch++; break;
+                        default: skipped++; break;
+                    }
+                }
+        }
+        finally
+        {
+            _store.Save(library);
         }
 
         var message = noMatch > 0
@@ -440,7 +468,12 @@ public class LocalMusicRepo : IMusicRepo
         if (meta == null)
             return (false, "Could not resolve URL to track metadata.");
 
-        return await AddResolvedMetadataAsync(playlistId, meta) switch
+        var library = _store.Load();
+        var result = await ResolveAndPersistAsync(playlistId, meta, library);
+        if (result.Outcome == AddOutcome.Added)
+            _store.Save(library);
+
+        return result.Outcome switch
         {
             AddOutcome.Added => (true, null),
             AddOutcome.AlreadyPresent => (false, "Track already in this playlist."),
@@ -455,7 +488,8 @@ public class LocalMusicRepo : IMusicRepo
     /// source if needed, then writes it to the library. All add paths (single URL,
     /// playlist URL) converge here so behavior stays consistent.
     /// </summary>
-    private async Task<AddOutcome> AddResolvedMetadataAsync(int playlistId, TrackMetadata meta)
+    private async Task<(AddOutcome Outcome, TrackResponse? Track)> ResolveAndPersistAsync(
+        int playlistId, TrackMetadata meta, LocalLibraryFileModel library)
     {
         var playable = meta;
 
@@ -463,27 +497,27 @@ public class LocalMusicRepo : IMusicRepo
         if (!TrackSourceRegistry.PlayableSources.Contains(meta.SourceName))
         {
             var (bridged, _) = await TrackSourceRegistry.Bridge.ResolveAsync(meta);
-            if (bridged == null) return AddOutcome.NoMatch;
+            if (bridged == null) return (AddOutcome.NoMatch, null);
             playable = bridged;
         }
 
         // Defensive guard — the bridge or a resolver misconfiguration should never
         // let a non-playable source through.
         if (!TrackSourceRegistry.PlayableSources.Contains(playable.SourceName))
-            return AddOutcome.Failed;
+            return (AddOutcome.Failed, null);
 
-        return await PersistTrackAsync(playlistId, playable);
+        return PersistTrack(library, playlistId, playable);
     }
 
     /// <summary>
     /// Writes a playable track to the library. Handles deduplication, unique name
     /// assignment, and position. Reuses the existing library store directly.
     /// </summary>
-    private Task<AddOutcome> PersistTrackAsync(int playlistId, TrackMetadata playable)
+    private static (AddOutcome Outcome, TrackResponse? Track) PersistTrack(
+        LocalLibraryFileModel library, int playlistId, TrackMetadata playable)
     {
-        var library = _store.Load();
         var playlist = library.Playlists.FirstOrDefault(p => p.Id == playlistId);
-        if (playlist == null) return Task.FromResult(AddOutcome.Failed);
+        if (playlist == null) return (AddOutcome.Failed, null);
 
         var track = library.Tracks.FirstOrDefault(t =>
             t.SourceName == playable.SourceName && t.SourceId == playable.SourceId);
@@ -507,7 +541,7 @@ public class LocalMusicRepo : IMusicRepo
         }
 
         if (playlist.Tracks.Any(pt => pt.TrackId == track.Id))
-            return Task.FromResult(AddOutcome.AlreadyPresent);
+            return (AddOutcome.AlreadyPresent, null);
 
         track.Name = GetUniqueTrackName(library, playlist, track.Name);
 
@@ -522,8 +556,16 @@ public class LocalMusicRepo : IMusicRepo
             AddedAt = DateTime.UtcNow
         });
 
-        _store.Save(library);
-        return Task.FromResult(AddOutcome.Added);
+        return (AddOutcome.Added, new TrackResponse
+        {
+            Id = track.Id,
+            SourceName = track.SourceName,
+            SourceId = track.SourceId,
+            Name = track.Name,
+            Duration = track.Duration,
+            ThumbnailUrl = track.ThumbnailUrl,
+            Position = nextPosition
+        });
     }
 
     #endregion
