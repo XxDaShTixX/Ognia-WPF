@@ -18,6 +18,9 @@ public class PlaybackViewModel : ViewModelBase, IDisposable
     private AudioFileReader? _reader;
     private readonly DispatcherTimer _positionTimer;
     private readonly Random _random = new();
+    private ObservableCollection<TrackRowViewModel> _tracks = new();
+    private readonly List<TrackRowViewModel> _playbackQueue = new();
+    private int _queueIndex = -1;
 
     private TimeSpan _currentPosition;
     private TimeSpan _totalDuration;
@@ -29,6 +32,7 @@ public class PlaybackViewModel : ViewModelBase, IDisposable
     private string _nowPlaying = string.Empty;
     private TrackRowViewModel? _currentTrack;
     private TrackRowViewModel? _prefetchedNextTrack;
+    private int _prefetchGeneration;
     private bool _disposed;
     private volatile bool _isTearingDownOutput;
     private readonly SemaphoreSlim _outputGate = new(1, 1);
@@ -119,7 +123,19 @@ public class PlaybackViewModel : ViewModelBase, IDisposable
     #region Owner-supplied state
 
     /// <summary>The current playlist's tracks. Set by the owner when the playlist changes.</summary>
-    public ObservableCollection<TrackRowViewModel> Tracks { get; set; } = new();
+    public ObservableCollection<TrackRowViewModel> Tracks
+    {
+        get => _tracks;
+        set
+        {
+            if (ReferenceEquals(_tracks, value)) return;
+
+            _tracks.CollectionChanged -= OnTracksChanged;
+            _tracks = value ?? new ObservableCollection<TrackRowViewModel>();
+            _tracks.CollectionChanged += OnTracksChanged;
+            RebuildPlaybackQueue();
+        }
+    }
 
     /// <summary>
     /// Callback the owner wires to the download service.
@@ -359,6 +375,9 @@ public class PlaybackViewModel : ViewModelBase, IDisposable
         {
             if (SetProperty(ref _isShuffleOn, value))
             {
+                InvalidatePrefetch();
+                RebuildPlaybackQueue();
+                _ = PrefetchNextTrackAsync();
                 OnPropertyChanged(nameof(ShuffleLabel));
                 CommandManager.InvalidateRequerySuggested();
 
@@ -430,7 +449,7 @@ public class PlaybackViewModel : ViewModelBase, IDisposable
     {
         if (!ReferenceEquals(CurrentTrack, track))
         {
-            _prefetchedNextTrack = null;
+            InvalidatePrefetch();
             StopOutput();
             DisposeReader();
             CurrentPosition = TimeSpan.Zero;
@@ -575,25 +594,14 @@ public class PlaybackViewModel : ViewModelBase, IDisposable
 
     private async Task PreviousAsync()
     {
-        if (CurrentTrack == null) return;
-
-        var index = Tracks.IndexOf(CurrentTrack);
-        if (index <= 0)
-        {
-            if (RepeatMode == RepeatMode.All && Tracks.Count > 0)
-                await PlayTrackAsync(Tracks[^1]);
-            return;
-        }
-
-        await PlayTrackAsync(Tracks[index - 1]);
+        var previous = GetPreviousTrack();
+        if (previous != null)
+            await PlayTrackAsync(previous);
     }
 
     private bool CanGoPrevious()
     {
-        if (CurrentTrack == null) return false;
-        var index = Tracks.IndexOf(CurrentTrack);
-        if (index < 0) return false;
-        return index > 0 || (RepeatMode == RepeatMode.All && Tracks.Count > 0);
+        return GetPreviousTrack() != null;
     }
 
     private TrackRowViewModel? GetAutoAdvanceTrack()
@@ -613,42 +621,96 @@ public class PlaybackViewModel : ViewModelBase, IDisposable
         if (next == null)
             return;
 
+        var generation = _prefetchGeneration;
+        if (!ReferenceEquals(CurrentTrack, current))
+            return;
+
         _prefetchedNextTrack = next;
 
         if (!next.IsDownloaded && TrackDownloadRequested != null)
             await TrackDownloadRequested(next);
 
-        if (!ReferenceEquals(CurrentTrack, current)
-            && ReferenceEquals(_prefetchedNextTrack, next))
+        if (generation != _prefetchGeneration || !ReferenceEquals(CurrentTrack, current))
         {
-            _prefetchedNextTrack = null;
+            if (ReferenceEquals(_prefetchedNextTrack, next))
+                _prefetchedNextTrack = null;
         }
     }
 
     private TrackRowViewModel? GetManualNextTrack()
     {
         if (CurrentTrack == null || Tracks.Count == 0) return null;
-        return GetSequentialOrShuffleNext();
+        return _prefetchedNextTrack ?? GetSequentialOrShuffleNext();
     }
 
     private TrackRowViewModel? GetSequentialOrShuffleNext()
     {
-        if (CurrentTrack == null) return null;
+        EnsureQueueCursor();
+        if (_queueIndex < 0) return null;
 
-        if (IsShuffleOn && Tracks.Count > 1)
+        var nextIndex = _queueIndex + 1;
+        if (nextIndex >= _playbackQueue.Count)
+            return RepeatMode == RepeatMode.All ? _playbackQueue[0] : null;
+
+        return _playbackQueue[nextIndex];
+    }
+
+    private TrackRowViewModel? GetPreviousTrack()
+    {
+        EnsureQueueCursor();
+        if (_queueIndex < 0) return null;
+
+        var previousIndex = _queueIndex - 1;
+        if (previousIndex < 0)
+            return RepeatMode == RepeatMode.All ? _playbackQueue[^1] : null;
+
+        return _playbackQueue[previousIndex];
+    }
+
+    private void OnTracksChanged(object? sender, System.Collections.Specialized.NotifyCollectionChangedEventArgs e)
+    {
+        InvalidatePrefetch();
+        RebuildPlaybackQueue();
+    }
+
+    private void InvalidatePrefetch()
+    {
+        _prefetchedNextTrack = null;
+        _prefetchGeneration++;
+    }
+
+    private void RebuildPlaybackQueue()
+    {
+        var currentId = CurrentTrack?.Id;
+        var tracks = Tracks.ToList();
+
+        if (IsShuffleOn && tracks.Count > 1)
         {
-            var candidates = Tracks.Where(t => t != CurrentTrack).ToList();
-            return candidates[_random.Next(candidates.Count)];
+            for (var i = tracks.Count - 1; i > 0; i--)
+            {
+                var swapIndex = _random.Next(i + 1);
+                (tracks[i], tracks[swapIndex]) = (tracks[swapIndex], tracks[i]);
+            }
         }
 
-        var index = Tracks.IndexOf(CurrentTrack);
-        if (index < 0) return null;
+        _playbackQueue.Clear();
+        _playbackQueue.AddRange(tracks);
+        _queueIndex = currentId.HasValue
+            ? _playbackQueue.FindIndex(t => t.Id == currentId.Value)
+            : -1;
+    }
 
-        var nextIndex = index + 1;
-        if (nextIndex >= Tracks.Count)
-            return RepeatMode == RepeatMode.All ? Tracks[0] : null;
+    private void EnsureQueueCursor()
+    {
+        if (CurrentTrack == null || _playbackQueue.Count == 0)
+        {
+            _queueIndex = -1;
+            return;
+        }
 
-        return Tracks[nextIndex];
+        var currentIndex = _playbackQueue.FindIndex(t => t.Id == CurrentTrack.Id);
+        if (currentIndex >= 0)
+            _queueIndex = currentIndex;
     }
 
     public void RebindCurrentTrack()

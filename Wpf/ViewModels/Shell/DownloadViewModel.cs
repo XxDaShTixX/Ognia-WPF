@@ -140,6 +140,9 @@ public class DownloadViewModel : ViewModelBase
     /// <summary>Raised for every progress tick during a batch download; hosts route to the status bar.</summary>
     public event Action<string>? ProgressReported;
 
+    /// <summary>Raised once a track has been downloaded successfully.</summary>
+    public event Action<TrackRowViewModel>? DownloadCompleted;
+
     #endregion
 
     #region Public API
@@ -178,6 +181,7 @@ public class DownloadViewModel : ViewModelBase
             var downloader = new YouTubeAudioDownloader();
             await downloader.DownloadAsync(track, ct: ct);
             track.IsDownloaded = true;
+            DownloadCompleted?.Invoke(track);
             return true;
         }
         catch (OperationCanceledException)
@@ -206,9 +210,7 @@ public class DownloadViewModel : ViewModelBase
             try
             {
                 NotificationService.Instance.Info($"Downloading '{SelectedTrack.Name}'…");
-                var downloaded = await EnsureDownloadedAsync(SelectedTrack, ct);
-                if (downloaded)
-                    NotificationService.Instance.Info($"Downloaded '{SelectedTrack.Name}'.");
+                await EnsureDownloadedAsync(SelectedTrack, ct);
             }
             finally
             {
