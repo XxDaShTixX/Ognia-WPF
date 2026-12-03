@@ -15,6 +15,7 @@ namespace Ognia.Wpf.Session;
 public sealed class AppSession : ViewModelBase
 {
     private bool _suppressAutoSwap;
+    private CancellationTokenSource? _operationCancellation;
 
     public AppSession(IMusicRepo repo)
     {
@@ -28,10 +29,18 @@ public sealed class AppSession : ViewModelBase
         // Route all row-level operations through the session's status bar
         PlayRequested += t => NotificationService.Instance.Info($"Playing: {t.Name}");
         DownloadRequested += t => NotificationService.Instance.Info($"Downloading: {t.Name}...");
-        RemoveDownloadRequested += t => NotificationService.Instance.Info($"Removed download for: {t.Name}");
+        RemoveDownloadRequested += t => Download?.RemoveDownload(t);
         RemoveRequested += t => NotificationService.Instance.Info($"Removed track: {t.Name}");
         RenameRequested += t => NotificationService.Instance.Info($"Renamed track to: {t.Name}");
+
+        CancelOperationCommand = new RelayCommand(
+            _ => CancelCurrentOperation(),
+            _ => CanCancelOperation);
     }
+
+    public bool CanCancelOperation => _operationCancellation != null;
+
+    public RelayCommand CancelOperationCommand { get; }
 
     public void AttachPlayer(PlaybackViewModel playback, DownloadViewModel download)
     {
@@ -49,6 +58,42 @@ public sealed class AppSession : ViewModelBase
         Playback.ErrorOccurred += msg => NotificationService.Instance.Error(msg);
         Download.ErrorOccurred += msg => NotificationService.Instance.Error(msg);
         Download.ProgressReported += msg => NotificationService.Instance.Info(msg);
+    }
+
+    public async Task<bool> RunCancellableBusyAsync(Func<CancellationToken, Task> action)
+    {
+        if (IsBusy) return false;
+
+        using var cancellation = new CancellationTokenSource();
+        _operationCancellation = cancellation;
+        OnPropertyChanged(nameof(CanCancelOperation));
+        System.Windows.Input.CommandManager.InvalidateRequerySuggested();
+        IsBusy = true;
+
+        try
+        {
+            await action(cancellation.Token);
+            return !cancellation.IsCancellationRequested;
+        }
+        catch (OperationCanceledException) when (cancellation.IsCancellationRequested)
+        {
+            NotificationService.Instance.Info("Operation canceled.");
+            return false;
+        }
+        finally
+        {
+            if (ReferenceEquals(_operationCancellation, cancellation))
+                _operationCancellation = null;
+
+            OnPropertyChanged(nameof(CanCancelOperation));
+            System.Windows.Input.CommandManager.InvalidateRequerySuggested();
+            IsBusy = false;
+        }
+    }
+
+    public void CancelCurrentOperation()
+    {
+        _operationCancellation?.Cancel();
     }
 
     public IMusicRepo Repo { get; }
@@ -619,17 +664,21 @@ public sealed class AppSession : ViewModelBase
         var rows = SelectedTracks.Where(t => !t.IsDownloaded).ToList();
         if (rows.Count == 0) return;
 
-        var completed = 0;
-        var failed = 0;
-        foreach (var row in rows)
+        await RunCancellableBusyAsync(async ct =>
         {
-            NotificationService.Instance.Info($"Downloading {completed + 1}/{rows.Count}: {row.Name}");
-            if (await Download.EnsureDownloadedAsync(row)) completed++;
-            else failed++;
-        }
+            var completed = 0;
+            var failed = 0;
+            foreach (var row in rows)
+            {
+                ct.ThrowIfCancellationRequested();
+                NotificationService.Instance.Info($"Downloading {completed + 1}/{rows.Count}: {row.Name}");
+                if (await Download.EnsureDownloadedAsync(row, ct)) completed++;
+                else failed++;
+            }
 
-        if (failed > 0) NotificationService.Instance.Error($"{failed} of {rows.Count} download(s) failed.");
-        else NotificationService.Instance.Info($"Downloaded {completed} track(s).");
+            if (failed > 0) NotificationService.Instance.Error($"{failed} of {rows.Count} download(s) failed.");
+            else NotificationService.Instance.Info($"Downloaded {completed} track(s).");
+        });
     }
 
     /// <summary>Deletes local files for every checked, downloaded track.</summary>
@@ -637,6 +686,13 @@ public sealed class AppSession : ViewModelBase
     {
         var rows = SelectedTracks.Where(t => t.IsDownloaded).ToList();
         if (rows.Count == 0) return;
+
+        if (System.Windows.MessageBox.Show(
+                $"Delete downloaded files for {rows.Count} selected track(s)?",
+                "Remove downloads",
+                System.Windows.MessageBoxButton.YesNo,
+                System.Windows.MessageBoxImage.Question) != System.Windows.MessageBoxResult.Yes)
+            return;
 
         var failed = 0;
         foreach (var row in rows)

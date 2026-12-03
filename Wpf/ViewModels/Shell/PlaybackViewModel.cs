@@ -28,6 +28,7 @@ public class PlaybackViewModel : ViewModelBase, IDisposable
     private bool _isAdvancing;
     private string _nowPlaying = string.Empty;
     private TrackRowViewModel? _currentTrack;
+    private TrackRowViewModel? _prefetchedNextTrack;
     private bool _disposed;
     private volatile bool _isTearingDownOutput;
     private readonly SemaphoreSlim _outputGate = new(1, 1);
@@ -427,6 +428,16 @@ public class PlaybackViewModel : ViewModelBase, IDisposable
 
     public async Task PlayTrackAsync(TrackRowViewModel track)
     {
+        if (!ReferenceEquals(CurrentTrack, track))
+        {
+            _prefetchedNextTrack = null;
+            StopOutput();
+            DisposeReader();
+            CurrentPosition = TimeSpan.Zero;
+            TotalDuration = TimeSpan.Zero;
+            NotifyPlaybackChanged();
+        }
+
         CurrentTrack = track;
 
         if (!track.IsDownloaded)
@@ -489,6 +500,7 @@ public class PlaybackViewModel : ViewModelBase, IDisposable
             NowPlaying = CurrentTrack.Name;
             SetPreviewThumbnail(null);
             NotifyPlaybackChanged();
+            _ = PrefetchNextTrackAsync();
         }
         catch (Exception ex)
         {
@@ -591,6 +603,28 @@ public class PlaybackViewModel : ViewModelBase, IDisposable
         return GetSequentialOrShuffleNext();
     }
 
+    private async Task PrefetchNextTrackAsync()
+    {
+        var current = CurrentTrack;
+        if (current == null || RepeatMode == RepeatMode.One)
+            return;
+
+        var next = GetSequentialOrShuffleNext();
+        if (next == null)
+            return;
+
+        _prefetchedNextTrack = next;
+
+        if (!next.IsDownloaded && TrackDownloadRequested != null)
+            await TrackDownloadRequested(next);
+
+        if (!ReferenceEquals(CurrentTrack, current)
+            && ReferenceEquals(_prefetchedNextTrack, next))
+        {
+            _prefetchedNextTrack = null;
+        }
+    }
+
     private TrackRowViewModel? GetManualNextTrack()
     {
         if (CurrentTrack == null || Tracks.Count == 0) return null;
@@ -691,11 +725,28 @@ public class PlaybackViewModel : ViewModelBase, IDisposable
             CurrentPosition = TimeSpan.Zero;
             TotalDuration = TimeSpan.Zero;
 
-            var next = GetAutoAdvanceTrack();
+            var next = _prefetchedNextTrack ?? GetAutoAdvanceTrack();
+            _prefetchedNextTrack = null;
             if (next != null)
             {
                 _isAdvancing = true;
-                try { await PlayTrackAsync(next); }
+                try
+                {
+                    StopOutput();
+                    DisposeReader();
+                    NotifyPlaybackChanged();
+
+                    if (!next.IsDownloaded)
+                    {
+                        if (TrackDownloadRequested == null || !await TrackDownloadRequested(next))
+                        {
+                            Stop();
+                            return;
+                        }
+                    }
+
+                    await PlayTrackAsync(next);
+                }
                 finally { _isAdvancing = false; }
             }
             else

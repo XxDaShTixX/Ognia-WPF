@@ -170,7 +170,8 @@ public class LocalMusicRepo : IMusicRepo
     #region Tracks
 
     public async Task<(bool Success, string? Error, int Added, int Skipped)> AddTracksAsync(
-    int playlistId, string url, IProgress<TrackAddProgress>? progress = null)
+    int playlistId, string url, IProgress<TrackAddProgress>? progress = null,
+    CancellationToken ct = default)
     {
         if (string.IsNullOrWhiteSpace(url))
             return (false, "URL is required.", 0, 0);
@@ -178,14 +179,14 @@ public class LocalMusicRepo : IMusicRepo
         // Playlist path
         var listResolver = TrackSourceRegistry.FindListResolver(url);
         if (listResolver != null)
-            return await AddPlaylistUrlAsync(playlistId, listResolver, url, progress);
+            return await AddPlaylistUrlAsync(playlistId, listResolver, url, progress, ct);
 
         // Single-track path
         var singleResolver = TrackSourceRegistry.FindSingleResolver(url);
         if (singleResolver == null)
             return (false, "Unsupported URL for any configured source.", 0, 0);
 
-        var single = await AddSingleResolvedTrackAsync(playlistId, singleResolver, url);
+        var single = await AddSingleResolvedTrackAsync(playlistId, singleResolver, url, ct);
         return single.Success ? (true, null, 1, 0) : (false, single.Error, 0, 0);
     }
 
@@ -378,7 +379,8 @@ public class LocalMusicRepo : IMusicRepo
         int playlistId,
         ITrackListMetadataResolver resolver,
         string url,
-        IProgress<TrackAddProgress>? progress)
+        IProgress<TrackAddProgress>? progress,
+        CancellationToken ct)
     {
         var logger = FileLogService.Instance;
         logger.Info($"Starting playlist import: {url}", "PlaylistImport");
@@ -386,7 +388,7 @@ public class LocalMusicRepo : IMusicRepo
         IReadOnlyList<TrackMetadata> metas;
         try
         {
-            metas = await resolver.ResolveAsync(url);
+            metas = await resolver.ResolveAsync(url, ct);
         }
         catch (Exception ex)
         {
@@ -413,6 +415,7 @@ public class LocalMusicRepo : IMusicRepo
         {
                 for (var i = 0; i < metas.Count; i++)
                 {
+                    ct.ThrowIfCancellationRequested();
                     progress?.Report(new TrackAddProgress
                     {
                         Current = i + 1,
@@ -420,7 +423,7 @@ public class LocalMusicRepo : IMusicRepo
                         Message = $"Resolving {i + 1}/{metas.Count}: {metas[i].Name}…"
                     });
 
-                    var result = await ResolveAndPersistAsync(playlistId, metas[i], library);
+                    var result = await ResolveAndPersistAsync(playlistId, metas[i], library, ct);
                     switch (result.Outcome)
                     {
                         case AddOutcome.Added:
@@ -453,12 +456,12 @@ public class LocalMusicRepo : IMusicRepo
     }
 
     private async Task<(bool Success, string? Error)> AddSingleResolvedTrackAsync(
-        int playlistId, ITrackMetadataResolver resolver, string url)
+        int playlistId, ITrackMetadataResolver resolver, string url, CancellationToken ct)
     {
         TrackMetadata? meta;
         try
         {
-            meta = await resolver.ResolveAsync(url);
+            meta = await resolver.ResolveAsync(url, ct);
         }
         catch (Exception ex)
         {
@@ -469,7 +472,7 @@ public class LocalMusicRepo : IMusicRepo
             return (false, "Could not resolve URL to track metadata.");
 
         var library = _store.Load();
-        var result = await ResolveAndPersistAsync(playlistId, meta, library);
+        var result = await ResolveAndPersistAsync(playlistId, meta, library, ct);
         if (result.Outcome == AddOutcome.Added)
             _store.Save(library);
 
@@ -489,14 +492,14 @@ public class LocalMusicRepo : IMusicRepo
     /// playlist URL) converge here so behavior stays consistent.
     /// </summary>
     private async Task<(AddOutcome Outcome, TrackResponse? Track)> ResolveAndPersistAsync(
-        int playlistId, TrackMetadata meta, LocalLibraryFileModel library)
+        int playlistId, TrackMetadata meta, LocalLibraryFileModel library, CancellationToken ct)
     {
         var playable = meta;
 
         // Bridge non-playable sources.
         if (!TrackSourceRegistry.PlayableSources.Contains(meta.SourceName))
         {
-            var (bridged, _) = await TrackSourceRegistry.Bridge.ResolveAsync(meta);
+            var (bridged, _) = await TrackSourceRegistry.Bridge.ResolveAsync(meta, ct);
             if (bridged == null) return (AddOutcome.NoMatch, null);
             playable = bridged;
         }

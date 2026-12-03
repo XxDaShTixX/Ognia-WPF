@@ -341,12 +341,12 @@ public class ApiClientService
     /// <param name="request"></param>
     /// <returns></returns>
     public async Task<(bool Success, string? Error, int Added, int Skipped)> AddTracksAsync(
-    int playlistId, AddTrackRequest request)
+    int playlistId, AddTrackRequest request, CancellationToken ct = default)
     {
         try
         {
             var response = await SendWithRefreshAsync(() =>
-                _http.PostAsJsonAsync($"api/playlists/{playlistId}/tracks", request));
+                _http.PostAsJsonAsync($"api/playlists/{playlistId}/tracks", request), ct);
 
             if (!response.IsSuccessStatusCode)
             {
@@ -362,6 +362,10 @@ public class ApiClientService
                 return (true, null, added.GetInt32(), skipped.GetInt32());
 
             return (true, null, 1, 0);   // single-track success
+        }
+        catch (OperationCanceledException)
+        {
+            throw;
         }
         catch (Exception ex)
         {
@@ -570,7 +574,8 @@ public class ApiClientService
     /// </summary>
     /// <param name="send"></param>
     /// <returns></returns>
-    private async Task<HttpResponseMessage> SendWithRefreshAsync(Func<Task<HttpResponseMessage>> send)
+    private async Task<HttpResponseMessage> SendWithRefreshAsync(
+        Func<Task<HttpResponseMessage>> send, CancellationToken ct = default)
     {
         // Refresh before sending if the locally stored token is expired
         // or close to expiration.
@@ -590,6 +595,7 @@ public class ApiClientService
                 ? new AuthenticationHeaderValue("Bearer", TokenStore.Token)
                 : null;
 
+        ct.ThrowIfCancellationRequested();
         var response = await send();
 
         // Still handle expiration detected by the server, for example
@@ -610,6 +616,7 @@ public class ApiClientService
         _http.DefaultRequestHeaders.Authorization =
             new AuthenticationHeaderValue("Bearer", TokenStore.Token);
 
+        ct.ThrowIfCancellationRequested();
         response = await send();
 
         if (response.StatusCode == HttpStatusCode.Unauthorized)

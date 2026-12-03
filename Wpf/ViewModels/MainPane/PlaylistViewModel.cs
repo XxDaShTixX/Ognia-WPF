@@ -300,7 +300,7 @@ public sealed class PlaylistViewModel : ViewModelBase
         // Close UI prompt for URL
         CloseAddTrack();
 
-        await Session.RunBusyAsync(async () =>
+        await Session.RunCancellableBusyAsync(async ct =>
         {
             NotificationService.Instance.Info("Adding track(s)… this may take a moment for large playlists.");
             await Task.Yield();
@@ -313,7 +313,7 @@ public sealed class PlaylistViewModel : ViewModelBase
                 if (!string.IsNullOrWhiteSpace(update.Message))
                     NotificationService.Instance.Info(update.Message);
             });
-            var result = await Session.Repo.AddTracksAsync(playlistId, url, progress);
+            var result = await Session.Repo.AddTracksAsync(playlistId, url, progress, ct);
 
             if (!result.Success)
             {
