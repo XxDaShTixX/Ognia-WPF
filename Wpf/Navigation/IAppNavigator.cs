@@ -1,4 +1,5 @@
 ﻿using Ognia.Wpf.Repos;
+using Ognia.Wpf.Session;
 using Ognia.Wpf.ViewModels.Shell;
 
 namespace Ognia.Wpf.Navigation;
@@ -23,4 +24,7 @@ public interface IAppNavigator : IShellNavigator
 
     /// <summary>The active playback view model, or null when no shell is shown.</summary>
     PlaybackViewModel? Playback { get; }
+
+    /// <summary>The active application session, or null when no shell is shown.</summary>
+    AppSession? CurrentSession { get; }
 }

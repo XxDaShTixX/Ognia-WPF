@@ -5,6 +5,7 @@ using Ognia.Wpf.Navigation;
 using Ognia.Wpf.Repos;
 using Ognia.Wpf.Services;
 using Ognia.Wpf.Session;
+using Ognia.Wpf.ViewModels;
 using Ognia.Wpf.ViewModels.Shell;
 using Ognia.Wpf.Views.Shell;
 using System.Runtime.InteropServices;
@@ -70,12 +71,17 @@ public partial class MainWindow : Window
 
         Api = new ApiClientService(AppSettings.Instance.Api.BaseUrl);
         Navigator = new AppNavigator(Api, view => MainContent.Content = view);
+        CancelOperationCommand = new RelayCommand(
+            _ => Navigator.CurrentSession?.CancelCurrentOperation(),
+            _ => Navigator.CurrentSession?.CanCancelOperation == true);
 
         Api.Unauthorized += OnUnauthorized;
         UpdateService.Instance.StateChanged += OnUpdateStateChanged;
 
         _ = InitializeAuthAsync();
     }
+
+    public RelayCommand CancelOperationCommand { get; }
 
     private void RefreshDisplayTitle()
     => DisplayTitle = AppInfo.DisplayVersion;

@@ -302,13 +302,6 @@ public sealed class TrackDetailsViewModel : ViewModelBase, IDisposable
     {
         if (SelectedTrack == null) return;
 
-        if (MessageBox.Show(
-                $"Delete the downloaded file for \"{SelectedTrack.Name}\"?",
-                "Remove download",
-                MessageBoxButton.YesNo,
-                MessageBoxImage.Question) != MessageBoxResult.Yes)
-            return;
-
         _session.Download.RemoveDownloadCommand.Execute(null);
     }
 

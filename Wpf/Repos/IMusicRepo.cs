@@ -21,7 +21,8 @@ namespace Ognia.Wpf.Repos
 
         #region Tracks
         Task<(bool Success, string? Error, int Added, int Skipped)> AddTracksAsync(
-            int playlistId, string url, IProgress<string>? progress = null);
+            int playlistId, string url, IProgress<TrackAddProgress>? progress = null,
+            CancellationToken ct = default);
         Task<(bool Success, string? Error)> RemoveTrackAsync(int playlistId, int trackId);
         Task<(bool Success, string? Error)> ReorderTracksAsync(int playlistId, List<int> orderedTrackIds);
         Task<(bool Success, string? Error)> RenameTrackAsync(int trackId, RenameTrackRequest request);

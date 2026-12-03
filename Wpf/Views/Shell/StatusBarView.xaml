@@ -8,20 +8,53 @@
             BorderBrush="{DynamicResource SeparatorBackgroundColor}"
             BorderThickness="0,1,0,0">
         
-        <TextBlock Text="{Binding Source={x:Static services:NotificationService.Instance}, Path=Message}"
-                   TextTrimming="CharacterEllipsis"
-                   Margin="0,0,0,5"
-                   VerticalAlignment="Center">
-            <TextBlock.Style>
-                <Style TargetType="TextBlock">
-                    <Setter Property="Foreground" Value="{DynamicResource DisabledTextColor}"/>
-                    <Style.Triggers>
-                        <DataTrigger Binding="{Binding Source={x:Static services:NotificationService.Instance}, Path=IsError}" Value="True">
-                            <Setter Property="Foreground" Value="{DynamicResource ErrorTextColor}"/>
-                        </DataTrigger>
-                    </Style.Triggers>
-                </Style>
-            </TextBlock.Style>
-        </TextBlock>
+        <Grid>
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="*"/>
+                <ColumnDefinition Width="Auto"/>
+            </Grid.ColumnDefinitions>
+
+            <TextBlock Grid.Column="0"
+                       Text="{Binding Source={x:Static services:NotificationService.Instance}, Path=Message}"
+                       TextTrimming="CharacterEllipsis"
+                       Margin="0,0,0,5"
+                       VerticalAlignment="Center">
+                <TextBlock.Style>
+                    <Style TargetType="TextBlock">
+                        <Setter Property="Foreground" Value="{DynamicResource DisabledTextColor}"/>
+                        <Style.Triggers>
+                            <DataTrigger Binding="{Binding Source={x:Static services:NotificationService.Instance}, Path=IsError}" Value="True">
+                                <Setter Property="Foreground" Value="{DynamicResource ErrorTextColor}"/>
+                            </DataTrigger>
+                        </Style.Triggers>
+                    </Style>
+                </TextBlock.Style>
+            </TextBlock>
+
+            <Button Grid.Column="1"
+                    Content="✕"
+                    Command="{Binding CancelOperationCommand}"
+                    Visibility="{Binding IsEnabled, RelativeSource={RelativeSource Self}, Converter={StaticResource BoolToVisibility}}"
+                    Width="25"
+                    Height="15"
+                    Margin="8,0,0,5"
+                    Padding="0"
+                    FontSize="14"
+                    Cursor="Hand"
+                    Background="Transparent"
+                    BorderThickness="0"
+                    ToolTip="Cancel current operation">
+                <Button.Style>
+                    <Style TargetType="Button" BasedOn="{StaticResource BaseButton}">
+                        <Setter Property="Foreground" Value="{DynamicResource DisabledTextColor}"/>
+                        <Style.Triggers>
+                            <Trigger Property="IsMouseOver" Value="True">
+                                <Setter Property="Foreground" Value="{DynamicResource ErrorTextColor}"/>
+                            </Trigger>
+                        </Style.Triggers>
+                    </Style>
+                </Button.Style>
+            </Button>
+        </Grid>
     </Border>
 </UserControl>

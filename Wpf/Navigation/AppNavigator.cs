@@ -34,6 +34,7 @@ public sealed class AppNavigator : IAppNavigator
     }
 
     public PlaybackViewModel? Playback => _context?.Playback;
+    public AppSession? CurrentSession => _context?.Session;
 
     #region Events
 

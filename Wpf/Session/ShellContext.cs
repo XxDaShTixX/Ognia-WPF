@@ -18,7 +18,7 @@ public sealed class ShellContext : IDisposable
 
         // Instantiate
         Playback = new PlaybackViewModel();
-        Download = new DownloadViewModel();
+        Download = new DownloadViewModel(session);
         Details = new TrackDetailsViewModel(session);
         MultiSelection = new MultiTrackSelectionViewModel(session);
 

@@ -1,12 +1,15 @@
 ﻿using Ognia.Wpf.Library;
 using Ognia.Wpf.Services;
+using Ognia.Wpf.Session;
 using Ognia.Wpf.YouTube;
+using System.Windows;
 using System.Windows.Input;
 
 namespace Ognia.Wpf.ViewModels.Shell;
 
 public class DownloadViewModel : ViewModelBase
 {
+    private readonly AppSession _session;
     // Per-track download coalescing. Two callers for the same track share one Task.
     private readonly Dictionary<int, Task<bool>> _inFlight = new();
     private readonly object _inFlightGate = new();
@@ -16,22 +19,26 @@ public class DownloadViewModel : ViewModelBase
     private int _downloadAllTotal;
     private int _downloadAllCompleted;
 
-    public DownloadViewModel()
+    public DownloadViewModel(AppSession session)
     {
+        _session = session;
+
         DownloadTrackCommand = new RelayCommand(
             async _ => await DownloadSelectedAsync(),
-            _ => SelectedTrack != null && !IsDownloading);
+            _ => SelectedTrack != null && !IsDownloading && !_session.IsBusy);
 
         RemoveDownloadCommand = new RelayCommand(
             _ => RemoveSelectedDownload(),
             _ => SelectedTrack != null
-                 && LocalLibrary.FindLocalFile(SelectedTrack.PlaylistName, SelectedTrack.Name) != null);
+                 && LocalLibrary.FindLocalFile(SelectedTrack.PlaylistName, SelectedTrack.Name) != null
+                 && !_session.IsBusy);
 
         DownloadAllCommand = new RelayCommand(
             async _ => await DownloadAllAsync(),
             _ => Tracks != null
                  && Tracks.Count > 0
                  && !IsDownloadingAll
+                 && !_session.IsBusy
                  && Tracks.Any(t => !t.IsDownloaded));
 
         RemoveAllDownloadsCommand = new RelayCommand(
@@ -142,7 +149,7 @@ public class DownloadViewModel : ViewModelBase
     /// Concurrent calls for the same track share a single download.
     /// Used by PlaybackService via its TrackDownloadRequested callback.
     /// </summary>
-    public Task<bool> EnsureDownloadedAsync(TrackRowViewModel track)
+    public Task<bool> EnsureDownloadedAsync(TrackRowViewModel track, CancellationToken ct = default)
     {
         if (track.IsDownloaded) return Task.FromResult(true);
 
@@ -151,7 +158,7 @@ public class DownloadViewModel : ViewModelBase
             if (_inFlight.TryGetValue(track.Id, out var existing))
                 return existing;
 
-            var task = DownloadAndFlagAsync(track);
+            var task = DownloadAndFlagAsync(track, ct);
             _inFlight[track.Id] = task;
 
             // Remove from the coalescing map once complete, success or failure.
@@ -164,14 +171,18 @@ public class DownloadViewModel : ViewModelBase
         }
     }
 
-    private async Task<bool> DownloadAndFlagAsync(TrackRowViewModel track)
+    private async Task<bool> DownloadAndFlagAsync(TrackRowViewModel track, CancellationToken ct)
     {
         try
         {
             var downloader = new YouTubeAudioDownloader();
-            await downloader.DownloadAsync(track);
+            await downloader.DownloadAsync(track, ct: ct);
             track.IsDownloaded = true;
             return true;
+        }
+        catch (OperationCanceledException)
+        {
+            throw;
         }
         catch (Exception ex)
         {
@@ -189,26 +200,37 @@ public class DownloadViewModel : ViewModelBase
     {
         if (SelectedTrack == null) return;
 
-        IsDownloading = true;
-        try
+        await _session.RunCancellableBusyAsync(async ct =>
         {
-            var downloaded = await EnsureDownloadedAsync(SelectedTrack);
-            if (downloaded)
-                NotificationService.Instance.Info($"Downloaded '{SelectedTrack.Name}'.");
-        }
-        finally
-        {
-            IsDownloading = false;
-        }
+            IsDownloading = true;
+            try
+            {
+                NotificationService.Instance.Info($"Downloading '{SelectedTrack.Name}'…");
+                var downloaded = await EnsureDownloadedAsync(SelectedTrack, ct);
+                if (downloaded)
+                    NotificationService.Instance.Info($"Downloaded '{SelectedTrack.Name}'.");
+            }
+            finally
+            {
+                IsDownloading = false;
+            }
+        });
     }
 
     /// <summary>Deletes the local file for the currently selected track, if one exists.</summary>
-    private void RemoveSelectedDownload()
+    public void RemoveDownload(TrackRowViewModel track)
     {
-        if (SelectedTrack == null) return;
+        if (track == null) return;
 
-        var audioOk = LocalLibrary.DeleteLocalFile(SelectedTrack.PlaylistName, SelectedTrack.Name);
-        LocalLibrary.DeleteLocalThumbnail(SelectedTrack.PlaylistName, SelectedTrack.Name);
+        if (MessageBox.Show(
+                $"Delete the downloaded file for \"{track.Name}\"?",
+                "Remove download",
+                MessageBoxButton.YesNo,
+                MessageBoxImage.Question) != MessageBoxResult.Yes)
+            return;
+
+        var audioOk = LocalLibrary.DeleteLocalFile(track.PlaylistName, track.Name);
+        LocalLibrary.DeleteLocalThumbnail(track.PlaylistName, track.Name);
 
         if (!audioOk)
         {
@@ -216,9 +238,15 @@ public class DownloadViewModel : ViewModelBase
             return;
         }
 
-        SelectedTrack.IsDownloaded = false;
+        track.IsDownloaded = false;
         CommandManager.InvalidateRequerySuggested();
-        NotificationService.Instance.Info($"Removed download for '{SelectedTrack.Name}'.");
+        NotificationService.Instance.Info($"Removed download for '{track.Name}'.");
+    }
+
+    private void RemoveSelectedDownload()
+    {
+        if (SelectedTrack != null)
+            RemoveDownload(SelectedTrack);
     }
 
     /// <summary>
@@ -232,47 +260,46 @@ public class DownloadViewModel : ViewModelBase
         var pending = Tracks.Where(t => !t.IsDownloaded).ToList();
         if (pending.Count == 0) return;
 
-        IsDownloadingAll = true;
-        DownloadAllTotal = pending.Count;
-        DownloadAllCompleted = 0;
-
-        ProgressReported?.Invoke($"Downloading 0/{pending.Count}…");
-
-        var failed = 0;
-
-        try
+        await _session.RunCancellableBusyAsync(async ct =>
         {
-            foreach (var track in pending)
+            IsDownloadingAll = true;
+            DownloadAllTotal = pending.Count;
+            DownloadAllCompleted = 0;
+
+            ProgressReported?.Invoke($"Downloading 0/{pending.Count}…");
+
+            var failed = 0;
+            try
             {
-                if (track.IsDownloaded)
+                foreach (var track in pending)
                 {
+                    ct.ThrowIfCancellationRequested();
+                    if (track.IsDownloaded)
+                    {
+                        DownloadAllCompleted++;
+                        ProgressReported?.Invoke($"Downloading {DownloadAllCompleted}/{DownloadAllTotal}…");
+                        continue;
+                    }
+
+                    ProgressReported?.Invoke($"Downloading {DownloadAllCompleted + 1}/{DownloadAllTotal}: {track.Name}");
+
+                    if (!await EnsureDownloadedAsync(track, ct))
+                        failed++;
+
                     DownloadAllCompleted++;
                     ProgressReported?.Invoke($"Downloading {DownloadAllCompleted}/{DownloadAllTotal}…");
-                    continue;
                 }
-
-                ProgressReported?.Invoke($"Downloading {DownloadAllCompleted + 1}/{DownloadAllTotal}: {track.Name}");
-
-                if (!await EnsureDownloadedAsync(track))
-                    failed++;
-
-                DownloadAllCompleted++;
-                ProgressReported?.Invoke($"Downloading {DownloadAllCompleted}/{DownloadAllTotal}…");
             }
-        }
-        finally
-        {
-            IsDownloadingAll = false;
-        }
+            finally
+            {
+                IsDownloadingAll = false;
+            }
 
-        if (failed > 0)
-        {
-            ErrorOccurred?.Invoke($"{failed} track(s) failed to download.");
-        }
-        else
-        {
-            NotificationService.Instance.Info($"Downloaded {pending.Count} track(s).");
-        }
+            if (failed > 0)
+                ErrorOccurred?.Invoke($"{failed} track(s) failed to download.");
+            else
+                NotificationService.Instance.Info($"Downloaded {pending.Count} track(s).");
+        });
     }
 
     /// <summary>Deletes every downloaded file for the current playlist and clears IsDownloaded on each row.</summary>

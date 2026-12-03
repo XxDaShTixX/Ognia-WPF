@@ -1,6 +1,7 @@
 ﻿using Ognia.Wpf.Caching;
 using Ognia.Wpf.Library;
 using Ognia.Wpf.Models.Playlist;
+using Ognia.Wpf.Models.Track;
 using Ognia.Wpf.Navigation;
 using Ognia.Wpf.Services;
 using Ognia.Wpf.Session;
@@ -23,8 +24,7 @@ public sealed class PlaylistViewModel : ViewModelBase
         PlayPlaylistCommand = new RelayCommand(
             async _ => await PlayPlaylistAsync(),
             _ => Session.SelectedPlaylist != null 
-                && Session.SelectedPlaylistTracks.Count > 0
-                && !Session.IsBusy);
+                && Session.SelectedPlaylistTracks.Count > 0);
 
         ToggleShuffleCommand = new RelayCommand(
             _ => _playback.IsShuffleOn = !_playback.IsShuffleOn);
@@ -300,13 +300,20 @@ public sealed class PlaylistViewModel : ViewModelBase
         // Close UI prompt for URL
         CloseAddTrack();
 
-        await Session.RunBusyAsync(async () =>
+        await Session.RunCancellableBusyAsync(async ct =>
         {
             NotificationService.Instance.Info("Adding track(s)… this may take a moment for large playlists.");
             await Task.Yield();
 
-            var progress = new Progress<string>(msg => NotificationService.Instance.Info(msg));
-            var result = await Session.Repo.AddTracksAsync(playlistId, url, progress);
+            var progress = new Progress<TrackAddProgress>(update =>
+            {
+                if (update.Track != null)
+                    Session.AppendSelectedPlaylistTrack(update.Track);
+
+                if (!string.IsNullOrWhiteSpace(update.Message))
+                    NotificationService.Instance.Info(update.Message);
+            });
+            var result = await Session.Repo.AddTracksAsync(playlistId, url, progress, ct);
 
             if (!result.Success)
             {

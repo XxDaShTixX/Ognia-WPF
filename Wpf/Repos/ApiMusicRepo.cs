@@ -33,9 +33,10 @@ public class ApiMusicRepo : IMusicRepo
     => _api.GetPlaylistDetailAsync(id);
 
     public async Task<(bool Success, string? Error, int Added, int Skipped)> AddTracksAsync(
-    int playlistId, string url, IProgress<string>? progress = null)
+    int playlistId, string url, IProgress<TrackAddProgress>? progress = null,
+    CancellationToken ct = default)
     {
-        var result = await _api.AddTracksAsync(playlistId, new AddTrackRequest { Url = url });
+        var result = await _api.AddTracksAsync(playlistId, new AddTrackRequest { Url = url }, ct);
         if (!result.Success)
             return (false, result.Error, 0, 0);
 
