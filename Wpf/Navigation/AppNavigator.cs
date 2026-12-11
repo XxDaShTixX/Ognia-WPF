@@ -296,12 +296,23 @@ public sealed class AppNavigator : IAppNavigator
     {
         session.SelectionChanged += RefreshRightPane;
         session.PropertyChanged += OnSessionPropertyChanged;
+        session.Playback.PropertyChanged += OnPlaybackPropertyChanged;
     }
 
     private void OnSessionPropertyChanged(object? sender, PropertyChangedEventArgs e)
     {
         if (e.PropertyName == nameof(AppSession.SelectedTrack))
             RefreshRightPane();
+    }
+
+    private void OnPlaybackPropertyChanged(object? sender, PropertyChangedEventArgs e)
+    {
+        if (e.PropertyName != nameof(PlaybackViewModel.CurrentTrack)
+            || _shell?.RightPane.HostedContent is not TrackDetailsView
+            || _context?.Playback.CurrentTrack is not { } currentTrack)
+            return;
+
+        _context.Session.SelectedTrack = currentTrack;
     }
 
     private ShellView CreateShell(AppSession session)
@@ -344,6 +355,7 @@ public sealed class AppNavigator : IAppNavigator
         {
             _context.Session.SelectionChanged -= RefreshRightPane;
             _context.Session.PropertyChanged -= OnSessionPropertyChanged;
+            _context.Playback.PropertyChanged -= OnPlaybackPropertyChanged;
         }
     }
 }
