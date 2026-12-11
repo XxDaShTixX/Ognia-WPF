@@ -267,6 +267,29 @@ public class TrackRowViewModel : ViewModelBase
                 ExistingPlaylists.Remove(membership);
                 membership.SetAbsent();
                 AddSorted(OtherPlaylists, membership);
+
+                var playlistName = membership.Playlist.Name;
+                var localFilePath = LocalLibrary.FindLocalFile(playlistName, Name);
+                var localFileDeleted = localFilePath == null
+                                       || LocalLibrary.DeleteLocalFile(playlistName, Name);
+                if (!localFileDeleted)
+                    Services.NotificationService.Instance.Error(
+                        $"Removed '{Name}' from '{playlistName}', but could not delete its local file.");
+
+                var localThumbnailPath = LocalLibrary.FindLocalThumbnail(playlistName, Name);
+                if (localThumbnailPath != null
+                    && !LocalLibrary.DeleteLocalThumbnail(playlistName, Name))
+                    Services.NotificationService.Instance.Error(
+                        $"Removed '{Name}' from '{playlistName}', but could not delete its local thumbnail.");
+
+                if (localFileDeleted
+                    && string.Equals(PlaylistName, playlistName, StringComparison.OrdinalIgnoreCase))
+                    IsDownloaded = false;
+
+                if (_session.SelectedPlaylist?.Id == membership.Playlist.Id)
+                    await _session.ReloadSelectedPlaylistTracksAsync();
+
+                await _session.LoadPlaylistsAsync();
                 Services.NotificationService.Instance.Info(
                     $"Removed '{Name}' from '{membership.Name}'.");
             }

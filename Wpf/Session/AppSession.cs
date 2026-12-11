@@ -58,6 +58,7 @@ public sealed class AppSession : ViewModelBase
         Playback.ErrorOccurred += msg => NotificationService.Instance.Error(msg);
         Download.ErrorOccurred += msg => NotificationService.Instance.Error(msg);
         Download.ProgressReported += msg => NotificationService.Instance.Info(msg);
+        Download.DownloadCompleted += track => NotificationService.Instance.Info($"Downloaded '{track.Name}'.");
     }
 
     public async Task<bool> RunCancellableBusyAsync(Func<CancellationToken, Task> action)
