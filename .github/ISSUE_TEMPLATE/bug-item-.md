@@ -2,7 +2,7 @@
 name: 'Bug Item '
 about: Create a bug for a broken functionality.
 title: ''
-labels: Bug, Feature
+labels: Bug, General
 assignees: XxDaShTixX
 type: Bug
 
